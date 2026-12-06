@@ -1,5 +1,6 @@
 package midvightmirage.payload.client.util.screens.old;
 
+import com.mojang.blaze3d.Blaze3D;
 import com.terraformersmc.modmenu.config.ModMenuConfig;
 import com.terraformersmc.modmenu.util.ModMenuScreenTexts;
 import midvightmirage.payload.client.handler.PackInfo;
@@ -13,7 +14,6 @@ import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.Util;
 import org.jetbrains.annotations.NotNull;
 
 import java.nio.file.Path;
@@ -40,7 +40,7 @@ public class AddonsScreen extends Screen {
         this.searchBox = new EditBox(this.font, this.searchBoxX, 22, searchBoxWidth, 20, this.searchBox, ModMenuScreenTexts.SEARCH);
         this.addRenderableWidget(searchBox);
         this.addRenderableWidget(Button.builder(Component.translatable("payload.addonsFolder"), (_) ->
-            Util.getPlatform().openUri(getAddonsFolder().toUri())
+            Blaze3D.openUri(getAddonsFolder().toUri())
         ).bounds(this.width/2-154,this.height-Button.DEFAULT_HEIGHT-8, Button.DEFAULT_WIDTH, Button.DEFAULT_HEIGHT).build());
         this.addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, _ -> this.onClose()).bounds(this.width/2+4, this.height-Button.DEFAULT_HEIGHT-8, Button.DEFAULT_WIDTH, Button.DEFAULT_HEIGHT).build());
 

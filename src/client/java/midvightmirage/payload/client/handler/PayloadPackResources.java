@@ -2,10 +2,7 @@ package midvightmirage.payload.client.handler;
 
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.packs.PackLocationInfo;
-import net.minecraft.server.packs.PackResources;
-import net.minecraft.server.packs.PackSelectionConfig;
-import net.minecraft.server.packs.PathPackResources;
+import net.minecraft.server.packs.*;
 import net.minecraft.server.packs.repository.Pack;
 import net.minecraft.server.packs.repository.PackCompatibility;
 import net.minecraft.server.packs.repository.PackSource;
@@ -14,6 +11,7 @@ import org.jspecify.annotations.NonNull;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Stream;
 
 public class PayloadPackResources extends PathPackResources {
     public static PackSelectionConfig SELECTION_CONFIG = new PackSelectionConfig(
@@ -29,13 +27,13 @@ public class PayloadPackResources extends PathPackResources {
     public static Pack.ResourcesSupplier createResourcesSupplier(String folder) {
         return new Pack.ResourcesSupplier() {
             @Override
-            public @NonNull PackResources openPrimary(@NonNull PackLocationInfo location) {
+            public @NonNull PackMetadataResources openMetadata(@NonNull PackLocationInfo location) {
                 return new PayloadPackResources(location, folder);
             }
 
             @Override
-            public @NonNull PackResources openFull(@NonNull PackLocationInfo location, Pack.@NonNull Metadata metadata) {
-                return new PayloadPackResources(location, folder);
+            public @NonNull Stream<PackResources> openResources(@NonNull PackLocationInfo location, Pack.@NonNull Metadata metadata) {
+                return Stream.of(new PayloadPackResources(location, folder));
             }
         };
     }

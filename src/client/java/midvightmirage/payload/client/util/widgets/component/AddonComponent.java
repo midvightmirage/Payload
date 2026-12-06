@@ -1,9 +1,8 @@
 package midvightmirage.payload.client.util.widgets.component;
 
-import com.mojang.blaze3d.platform.NativeImage;
+import com.mojang.blaze3d.Blaze3D;
 import com.mojang.blaze3d.platform.cursor.CursorTypes;
 import midvightmirage.payload.client.handler.PackInfo;
-import midvightmirage.payload.client.handler.PayloadHandler;
 import midvightmirage.payload.client.util.screens.old.editor.PackEditionScreen;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -11,15 +10,11 @@ import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Util;
 import org.jetbrains.annotations.Nullable;
 import org.jspecify.annotations.NonNull;
 
-import java.io.InputStream;
-import java.nio.file.Files;
 import java.nio.file.Path;
 
 public class AddonComponent extends AbstractWidget {
@@ -103,7 +98,7 @@ public class AddonComponent extends AbstractWidget {
             }
         } else {
             if (doubleClick && event.button() == 0) {
-                Util.getPlatform().openUri(path.toUri());
+                Blaze3D.openUri(path.toUri());
             }
         }
     }
