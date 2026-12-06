@@ -1,7 +1,7 @@
 package midvightmirage.payload.client.handler.pack.item;
 
 import com.mojang.datafixers.util.Pair;
-import midvightmirage.payload.Payload;
+import midvightmirage.payload.PayloadConstants;
 import midvightmirage.payload.client.handler.pack.PackJsonReader;
 import midvightmirage.payload.client.util.ConversionUtil;
 import midvightmirage.payload.registry.item.PayloadItems;
@@ -32,7 +32,7 @@ public class ItemReader extends PackJsonReader<ItemReader, ItemInfo> {
             try {
                 loadItem(path);
             } catch (IOException e) {
-                Payload.LOGGER.error(e.getLocalizedMessage());
+                PayloadConstants.LOGGER.error(e.getLocalizedMessage());
             }
             Item.Properties props = createProperties();
             PayloadItems.INSTANCE.registerItem(Identifier.fromNamespaceAndPath(info.getPack().getId(), objectInfo.getId()), props);

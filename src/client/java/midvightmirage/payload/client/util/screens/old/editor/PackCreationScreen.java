@@ -16,7 +16,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
-import static midvightmirage.payload.client.util.PayloadConstants.*;
+import static midvightmirage.payload.client.util.PayloadUIConstants.*;
 
 public class PackCreationScreen extends Screen {
     private final Screen parent;

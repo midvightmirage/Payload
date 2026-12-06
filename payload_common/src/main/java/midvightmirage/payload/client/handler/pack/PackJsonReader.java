@@ -3,7 +3,7 @@ package midvightmirage.payload.client.handler.pack;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.mojang.datafixers.util.Pair;
-import midvightmirage.payload.Payload;
+import midvightmirage.payload.PayloadConstants;
 import midvightmirage.payload.client.handler.PackInfo;
 
 import java.io.BufferedReader;
@@ -41,7 +41,7 @@ public abstract class PackJsonReader<T extends PackJsonReader<T, ?>, E extends P
                     .filter(Files::isRegularFile)
                     .forEach(items.getSecond()::add);
         } catch (IOException e) {
-            Payload.LOGGER.error(e.getLocalizedMessage());
+            PayloadConstants.LOGGER.error(e.getLocalizedMessage());
         }
 
         return items;

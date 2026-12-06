@@ -1,7 +1,7 @@
 package midvightmirage.payload.client.handler.pack.item.tab;
 
 import com.mojang.datafixers.util.Pair;
-import midvightmirage.payload.Payload;
+import midvightmirage.payload.PayloadConstants;
 import midvightmirage.payload.client.handler.pack.PackJsonReader;
 import midvightmirage.payload.registry.item.PayloadItems;
 import midvightmirage.payload.client.handler.PackInfo;
@@ -36,7 +36,7 @@ public class TabReader extends PackJsonReader<TabReader, TabInfo> {
             try {
                 loadItem(path);
             } catch (IOException e) {
-                Payload.LOGGER.error(e.getLocalizedMessage());
+                PayloadConstants.LOGGER.error(e.getLocalizedMessage());
             }
             Component title;
             switch (objectInfo.getTitle().getType()) {

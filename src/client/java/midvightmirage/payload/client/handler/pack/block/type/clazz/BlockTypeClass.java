@@ -58,7 +58,7 @@ public class BlockTypeClass extends Block {
     }
 
     @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) { 
         for (Property<?> blockState : this.processedBlockStates) {
             builder.add(blockState);
         }

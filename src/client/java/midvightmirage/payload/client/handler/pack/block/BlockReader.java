@@ -1,7 +1,7 @@
 package midvightmirage.payload.client.handler.pack.block;
 
 import com.mojang.datafixers.util.Pair;
-import midvightmirage.payload.Payload;
+import midvightmirage.payload.PayloadConstants;
 import midvightmirage.payload.client.handler.pack.PackJsonReader;
 import midvightmirage.payload.client.util.ConversionUtil;
 import midvightmirage.payload.registry.block.BlockFactory;
@@ -12,9 +12,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 
-import java.io.BufferedReader;
 import java.io.IOException;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.*;
 
@@ -51,7 +49,7 @@ public class BlockReader extends PackJsonReader<BlockReader, BlockInfo> {
             try {
                 loadItem(path);
             } catch (IOException e) {
-                Payload.LOGGER.error(e.getLocalizedMessage());
+                PayloadConstants.LOGGER.error(e.getLocalizedMessage());
             }
             BlockBehaviour.Properties props = BlockBehaviour.Properties.of();
             if (this.objectInfo.getProperties().getNoOcclusion())
