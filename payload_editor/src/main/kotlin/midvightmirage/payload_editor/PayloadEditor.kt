@@ -326,21 +326,40 @@ object PayloadEditor {
         }
     }
 
+    @Volatile
+    private var running = false
+
     var composeWindow: ComposeWindow? = null
 
-    @OptIn(ExperimentalMaterial3Api::class, ExperimentalComposeUiApi::class)
     @JvmStatic
-    @Suppress("UNCHECKED_CAST")
-    fun launch() = application {
-        if (composeWindow != null) return@application
+    fun launch() {
+        synchronized(this) {
+            if (running) {
+                // Already open, just bring it to the front
+                composeWindow?.let { w -> java.awt.EventQueue.invokeLater { w.toFront() } }
+                return
+            }
+            running = true
+        }
 
+        Thread({
+            try {
+                runApplication()
+            } catch (t: Throwable) {
+                t.printStackTrace()
+            } finally {
+                composeWindow = null
+                running = false
+            }
+        }, "PayloadEditor").apply { isDaemon = true }.start()
+    }
+
+    @OptIn(ExperimentalMaterial3Api::class, ExperimentalComposeUiApi::class)
+    private fun runApplication() = application(exitProcessOnExit = false) {
         val isDarkMode = remember { WindowsTheme.isDarkMode() }
 
         Window(
-            onCloseRequest = {
-                composeWindow = null
-                exitApplication()
-            },
+            onCloseRequest = ::exitApplication,
             title = "Payload Editor",
             state = rememberWindowState(
                 width = 1280.dp,
