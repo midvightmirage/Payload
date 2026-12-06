@@ -18,12 +18,19 @@ public class PackInfo {
     }
 
     public static class Pack {
+        /// Name of the pack
         @Nullable private String name;
+        /// Identifier of the pack
         private String id = "";
+        /// Description of the pack
         @Nullable private String description;
+        /// Version of the pack
         private String version = "";
+        /// Icon path for the pack
         @Nullable private String icon;
+        /// UPic path for the pack
         @Nullable private String title;
+        /// Dependencies for the pack, in the format of: `{dependency} => {version range}`
         @Nullable private Map<String, String> dependencies;
 
         public void setName(@Nullable String name) {

@@ -1,0 +1,8 @@
+{
+  "pack": {
+    "name": "Another Pack",
+    "id": "another_pack",
+    "description": "Example description.\nReplace this and type stuff about your pack",
+    "version": "1.0.0"
+  }
+}
