@@ -7,6 +7,7 @@ public class PayloadClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+        System.setProperty("java.awt.headless", "false");
         PayloadHandler.INSTANCE.bootstrap();
     }
 }
