@@ -4,7 +4,7 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.datafixers.util.Pair;
-import midvightmirage.payload.Payload;
+import midvightmirage.payload.PayloadConstants;
 import midvightmirage.payload.client.handler.pack.block.BlockReader;
 import midvightmirage.payload.client.handler.pack.block.type.BlockTypeReader;
 import midvightmirage.payload.client.handler.pack.item.ItemReader;
@@ -56,9 +56,9 @@ public class PayloadHandler {
         if (!Files.exists(payloadFolder)) {
             try {
                 Files.createDirectories(payloadFolder);
-                Payload.LOGGER.debug("Created folder: {}", payloadFolder);
+                PayloadConstants.LOGGER.debug("Created folder: {}", payloadFolder);
             } catch (IOException e) {
-                Payload.LOGGER.error(e.getLocalizedMessage());
+                PayloadConstants.LOGGER.error(e.getLocalizedMessage());
             }
         }
     }
@@ -76,7 +76,7 @@ public class PayloadHandler {
                     .filter(Files::isDirectory)
                     .forEach(folders::add);
         } catch (IOException e) {
-            Payload.LOGGER.error(e.getLocalizedMessage());
+            PayloadConstants.LOGGER.error(e.getLocalizedMessage());
         }
 
         return folders;
@@ -150,7 +150,7 @@ public class PayloadHandler {
                 if (this.packInfo.getPack().getDependencies() != null) {
                     for (Map.Entry<String, String> entry : this.packInfo.getPack().getDependencies().entrySet()) {
                         if (!FabricLoader.getInstance().isModLoaded(entry.getKey())) {
-                            Payload.LOGGER.error("Mod ID \"{}\" isn't loaded.", entry.getKey());
+                            PayloadConstants.LOGGER.error("Mod ID \"{}\" isn't loaded.", entry.getKey());
                         }
                     }
                 }
@@ -159,7 +159,7 @@ public class PayloadHandler {
                 TabReader.INSTANCE.bootstrap(path, this.packInfo);
                 BlockTypeReader.INSTANCE.bootstrap(path, this.packInfo);
             } catch (IOException e) {
-                Payload.LOGGER.error(e.getLocalizedMessage());
+                PayloadConstants.LOGGER.error(e.getLocalizedMessage());
             }
         }
     }

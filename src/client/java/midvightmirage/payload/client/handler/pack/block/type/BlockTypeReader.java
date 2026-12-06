@@ -1,7 +1,7 @@
 package midvightmirage.payload.client.handler.pack.block.type;
 
 import com.mojang.datafixers.util.Pair;
-import midvightmirage.payload.Payload;
+import midvightmirage.payload.PayloadConstants;
 import midvightmirage.payload.client.handler.PackInfo;
 import midvightmirage.payload.client.handler.pack.PackJsonReader;
 import net.fabricmc.loader.api.FabricLoader;
@@ -29,7 +29,7 @@ public class BlockTypeReader extends PackJsonReader<BlockTypeReader, BlockTypeIn
                 try {
                     loadItem(path);
                 } catch (IOException e) {
-                    Payload.LOGGER.error(e.getLocalizedMessage());
+                    PayloadConstants.LOGGER.error(e.getLocalizedMessage());
                 }
             }
         }

@@ -5,7 +5,7 @@ import me.shedaniel.clothconfig2.api.ConfigCategory;
 import me.shedaniel.clothconfig2.api.ConfigEntryBuilder;
 import me.shedaniel.clothconfig2.gui.entries.BooleanListEntry;
 import me.shedaniel.clothconfig2.impl.builders.SubCategoryBuilder;
-import midvightmirage.payload.Payload;
+import midvightmirage.payload.PayloadConstants;
 import net.maksiuhrino.simpleapi.api.util.config.ClothConfigSerializer;
 import net.maksiuhrino.simpleapi.api.util.config.GsonClothConfigSerializer;
 import net.minecraft.network.chat.Component;
@@ -18,11 +18,11 @@ public class PayloadConfigScreen {
     private ConfigData configData;
 
     public PayloadConfigScreen() {
-        configSerializer = new GsonClothConfigSerializer<>(Payload.MOD_ID, ConfigData.class);
+        configSerializer = new GsonClothConfigSerializer<>(PayloadConstants.MOD_ID, ConfigData.class);
         try {
             configData = configSerializer.deserialize();
         } catch (ClothConfigSerializer.ClothSerializationException e) {
-            Payload.LOGGER.error(e.getLocalizedMessage());
+            PayloadConstants.LOGGER.error(e.getLocalizedMessage());
         }
     }
 
@@ -30,7 +30,7 @@ public class PayloadConfigScreen {
         try {
             this.configData = configSerializer.deserialize();
         } catch (ClothConfigSerializer.ClothSerializationException e) {
-            Payload.LOGGER.error(e.getLocalizedMessage());
+            PayloadConstants.LOGGER.error(e.getLocalizedMessage());
         }
 
         ConfigBuilder builder = ConfigBuilder.create().setTitle(Component.translatable("title.cloth-config.config"));
@@ -52,7 +52,7 @@ public class PayloadConfigScreen {
                     try {
                         configSerializer.serialize(this.configData);
                     } catch (ClothConfigSerializer.ClothSerializationException e) {
-                        Payload.LOGGER.error(e.getLocalizedMessage());
+                        PayloadConstants.LOGGER.error(e.getLocalizedMessage());
                     }
                 }
         );
