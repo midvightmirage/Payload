@@ -1,8 +1,8 @@
 package midvightmirage.payload.client.mixin;
 
 import midvightmirage.payload.client.mixin.accessor.*;
-import midvightmirage.payload.client.util.screens.newType.AddonsScreen;
 import midvightmirage.payload.client.util.widgets.GuiAddons;
+import midvightmirage.payload_editor.PayloadEditor;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -33,9 +33,7 @@ public abstract class TitleScreenMixin {
         }
 
         SpriteIconButton button = GuiAddons.addons(
-                20, _ -> {
-                    Minecraft.getInstance().gui.setScreen(new AddonsScreen(Minecraft.getInstance().gui.screen()));
-                }, true
+                20, _ -> PayloadEditor.launch(), true
         );
         int var10001 = ((ScreenAccessor)this).payload$getWidth() / 2 - 124;
         l += 48;

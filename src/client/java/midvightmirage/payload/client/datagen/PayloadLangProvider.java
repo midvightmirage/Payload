@@ -28,6 +28,13 @@ public class PayloadLangProvider extends FabricLanguageProvider {
         translationBuilder.add("payload.addons.reload", "Refresh");
         translationBuilder.add("payload.addons.exit", "Exit");
 
+        translationBuilder.add("payload.addons.edit", "Edit");
+        translationBuilder.add("payload.addons.delete", "Delete");
+
+        translationBuilder.add("payload.addons.unknown", "Unknown");
+
+        translationBuilder.add("payload.addons.search", "Search");
+
         translationBuilder.add("payload.addons.visibility.icons_with_info", "Content");
         translationBuilder.add("payload.addons.visibility.icons", "Icons");
         translationBuilder.add("payload.addons.visibility.render", "Renders");

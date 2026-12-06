@@ -1,13 +1,14 @@
 pluginManagement {
     repositories {
         maven {
-            name = 'Fabric'
-            url = 'https://maven.fabricmc.net/'
+            name = "Fabric"
+            url = "https://maven.fabricmc.net/"
         }
         gradlePluginPortal()
+        mavenCentral()
     }
 }
 
 rootProject.name = "Payload"
 
-include 'payload_ui'
+include(":payload_editor", ":payload_common")
