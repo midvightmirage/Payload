@@ -2,8 +2,8 @@ var composeVersion = "1.13.0-rc01"
 
 plugins {
     id("net.fabricmc.fabric-loom") version "1.17-SNAPSHOT"
-    kotlin("jvm") version "2.4.21"
-    kotlin("plugin.compose") version "2.4.21"
+    kotlin("jvm") version "2.5.0"
+    kotlin("plugin.compose") version "2.5.0"
     id("org.jetbrains.compose") version "1.13.0-rc01"
 }
 
