@@ -7,7 +7,6 @@
     "TitleScreenMixin",
     "accessor.ScreenAccessor",
     "BuiltInPackSourceMixin",
-    "MixinExtraBadges",
     "MixinLoadingOverlay"
   ],
   "injectors": {

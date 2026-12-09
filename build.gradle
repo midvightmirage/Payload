@@ -66,7 +66,7 @@ modrinth {
     loaders = ['fabric']
     dependencies = [
             new ModDependency('P7dR8mSH', 'required'),
-            new ModDependency('eUw8l2Vi', 'required'),
+            new ModDependency('Ha28R6CL', 'required'),
             new ModDependency('9s6osm5g', 'optional'),
             new ModDependency('mOgUt4GM', 'optional')
     ]
@@ -134,7 +134,7 @@ allprojects {
         implementation "net.fabricmc:fabric-loader:${project.loader_version}"
 
         implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
-        implementation "net.fabricmc:fabric-language-kotlin:1.14.4+kotlin.${project.kotlin_version}"
+        implementation "net.fabricmc:fabric-language-kotlin:${project.fabric_kotlin_version}+kotlin.${project.kotlin_version}"
 
         implementation "me.shedaniel.cloth:cloth-config-fabric:${project.cloth_config_version}"
         implementation "com.terraformersmc:modmenu:${project.modmenu_version}"
@@ -148,12 +148,12 @@ dependencies {
     implementation "net.fabricmc:fabric-loader:${project.loader_version}"
 
     implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
-    implementation "net.fabricmc:fabric-language-kotlin:1.14.2+kotlin.2.4.21"
+    implementation "net.fabricmc:fabric-language-kotlin:${project.fabric_kotlin_version}+kotlin.${project.kotlin_version}"
 
     implementation "me.shedaniel.cloth:cloth-config-fabric:${project.cloth_config_version}"
     implementation "com.terraformersmc:modmenu:${project.modmenu_version}"
 
-    include(implementation("maven.modrinth:eUw8l2Vi:6EtkI8pO"))
+    //include(implementation("maven.modrinth:eUw8l2Vi:6EtkI8pO"))
 
     include(implementation(project(":payload_editor")))
     include(implementation(project(":payload_common")))
