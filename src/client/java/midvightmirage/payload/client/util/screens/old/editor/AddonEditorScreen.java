@@ -71,10 +71,10 @@ public class AddonEditorScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(@Nullable GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+    public void extractRenderState(@Nullable GuiGraphicsExtractor graphics) {
         if (graphics == null) return;
 
-        super.extractRenderState(graphics, mouseX, mouseY, a);
+        super.extractRenderState(graphics);
 
         graphics.centeredText(
                 this.minecraft.font,

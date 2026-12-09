@@ -2,9 +2,9 @@ package midvightmirage.payload.client.util.widgets;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.Nullable;
@@ -22,9 +22,9 @@ public class SignPopup extends AbstractWidget {
     }
 
     @Override
-    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
         graphics.blitSprite(
-                RenderPipelines.GUI_TEXTURED,
+                GuiPipeline.TEXTURED,
                 texture,
                 getX(), getY(),
                 width, height
@@ -32,7 +32,7 @@ public class SignPopup extends AbstractWidget {
 
         Minecraft minecraft = Minecraft.getInstance();
 
-        if (isHoveredOrFocused()) {
+        if (isHighlighted()) {
             graphics.text(minecraft.font, message, getX() + 10, getY(), 0xFFFFFFFF);
         }
     }

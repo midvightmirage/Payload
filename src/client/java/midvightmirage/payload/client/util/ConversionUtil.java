@@ -1,8 +1,12 @@
 package midvightmirage.payload.client.util;
 
 import com.mojang.datafixers.util.Pair;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.Rarity;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -11,29 +15,29 @@ import java.util.Map;
 import static java.util.Map.entry;
 
 public class ConversionUtil {
-    public static Map<String, SoundType> soundTypes = Map.ofEntries(
-            entry("minecraft:empty", SoundType.EMPTY),
-            entry("minecraft:wood", SoundType.WOOD),
-            entry("minecraft:gravel", SoundType.GRAVEL),
-            entry("minecraft:grass", SoundType.GRASS),
-            entry("minecraft:lily_pad", SoundType.LILY_PAD),
-            entry("minecraft:stone", SoundType.STONE),
-            entry("minecraft:metal", SoundType.METAL),
-            entry("minecraft:glass", SoundType.GLASS),
-            entry("minecraft:wool", SoundType.WOOL),
-            entry("minecraft:sand", SoundType.SAND),
-            entry("minecraft:snow", SoundType.SNOW),
-            entry("minecraft:powder_snow", SoundType.POWDER_SNOW),
-            entry("minecraft:ladder", SoundType.LADDER),
-            entry("minecraft:anvil", SoundType.ANVIL),
-            entry("minecraft:slime_block", SoundType.SLIME_BLOCK),
-            entry("minecraft:honey_block", SoundType.HONEY_BLOCK),
+    public static Map<String, ResourceKey<BlockSoundSet>> soundTypes = Map.ofEntries(
+            entry("minecraft:empty", ResourceKey.create(Registries.BLOCK_SOUND_SET, Identifier.withDefaultNamespace("empty"))),
+            entry("minecraft:wood", BlockSoundSets.WOOD),
+            entry("minecraft:gravel", BlockSoundSets.GRAVEL),
+            entry("minecraft:grass", BlockSoundSets.GRASS),
+            entry("minecraft:lily_pad", BlockSoundSets.LILY_PAD),
+            entry("minecraft:stone", BlockSoundSets.STONE),
+            entry("minecraft:metal", BlockSoundSets.METAL),
+            entry("minecraft:glass", BlockSoundSets.GLASS),
+            entry("minecraft:wool", BlockSoundSets.WOOL),
+            entry("minecraft:sand", BlockSoundSets.SAND),
+            entry("minecraft:snow", BlockSoundSets.SNOW),
+            entry("minecraft:powder_snow", BlockSoundSets.POWDER_SNOW),
+            entry("minecraft:ladder", BlockSoundSets.LADDER),
+            entry("minecraft:anvil", BlockSoundSets.ANVIL),
+            entry("minecraft:slime_block", BlockSoundSets.SLIME_BLOCK),
+            entry("minecraft:honey_block", BlockSoundSets.HONEY_BLOCK),
 
-            entry("minecraft:netherite_block", SoundType.NETHERITE_BLOCK),
+            entry("minecraft:netherite_block", BlockSoundSets.NETHERITE_BLOCK),
 
-            entry("minecraft:copper", SoundType.COPPER),
+            entry("minecraft:copper", BlockSoundSets.COPPER),
 
-            entry("minecraft:iron", SoundType.IRON)
+            entry("minecraft:iron", BlockSoundSets.IRON)
     );
 
     public static class RarityConversion {
@@ -47,7 +51,7 @@ public class ConversionUtil {
     }
 
     public static class SoundTypeConversion {
-        public static SoundType getSoundFromString(String string) {
+        public static ResourceKey<BlockSoundSet> getSoundFromString(String string) {
             return soundTypes.get(string);
         }
     }

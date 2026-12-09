@@ -12,7 +12,8 @@ import midvightmirage.payload.client.handler.pack.item.tab.TabReader;
 import midvightmirage.payload.client.util.ConversionUtil;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.client.renderer.texture.ExternalTextureProvider;
+import net.minecraft.client.renderer.texture.TextureResources;
 import net.minecraft.resources.Identifier;
 
 import java.io.BufferedReader;
@@ -110,9 +111,14 @@ public class PayloadHandler {
                 try (InputStream stream = Files.newInputStream(fullIconPath)) {
                     NativeImage image = NativeImage.read(stream);
 
-                    Minecraft.getInstance().getTextureManager().register(
+                    Minecraft.getInstance().getTextureManager().registerProvider(
                             id,
-                            new DynamicTexture(() -> iconPath, image)
+                            new ExternalTextureProvider(
+                                    TextureResources.from2dImage(
+                                            () -> iconPath,
+                                            image
+                                    )
+                            )
                     );
                 } catch (Exception e) {
                     throw new RuntimeException(e);

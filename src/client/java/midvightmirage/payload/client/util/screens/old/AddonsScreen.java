@@ -63,7 +63,7 @@ public class AddonsScreen extends Screen {
         }
 
         this.addRenderableWidget(
-                new Button.Builder(
+                Button.builder(
                         Component.translatable("payload.addons.editor"),
                         _ -> this.minecraft.setScreenAndShow(new AddonEditorScreen(this))
                 ).bounds(this.width - 155, 5, 150, 20).build()
@@ -75,8 +75,8 @@ public class AddonsScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(@NotNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
-        super.extractRenderState(graphics, mouseX, mouseY, delta);
+    public void extractRenderState(@NotNull GuiGraphicsExtractor graphics) {
+        super.extractRenderState(graphics);
 
         graphics.centeredText(this.minecraft.font, this.title, this.searchBoxX + (this.searchBoxWidth / 2), 8, -1);
     }

@@ -105,14 +105,14 @@ public class PackCreationScreen extends Screen {
                     if (!this.packId.getValue().isEmpty()) {
                         id = this.packId.getValue();
                     } else {
-                        id = this.packName.getFirst().getValue().replaceAll(" ", "_")
-                                .replaceAll("/", "_")
-                                .replaceAll(":", "_")
+                        id = this.packName.getFirst().getValue().replace(" ", "_")
+                                .replace("/", "_")
+                                .replace(":", "_")
                                 .toLowerCase();
                     }
                     packInfo.getPack().setId(id);
                     packInfo.getPack().setDescription(this.packDescription.getFirst().getValue());
-                    String folderName = this.packName.getFirst().getValue().replaceAll(" ", "");
+                    String folderName = this.packName.getFirst().getValue().replace(" ", "");
                     try {
                         Path packFolder = FabricLoader.getInstance().getGameDir().resolve("payload/packs").resolve(folderName);
                         if (!Files.exists(packFolder)) {
@@ -155,8 +155,8 @@ public class PackCreationScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        super.extractRenderState(graphics, mouseX, mouseY, a);
+    public void extractRenderState(@NonNull GuiGraphicsExtractor graphics) {
+        super.extractRenderState(graphics);
 
         graphics.centeredText(font, title, width / 2, 5, 0xFFFFFFFF);
 
@@ -164,8 +164,8 @@ public class PackCreationScreen extends Screen {
         boolean isPackDescriptionGood = (!this.packDescription.getFirst().getValue().isEmpty());
 
         this.createButton.active = isPackNameGood && isPackDescriptionGood;
-        this.packName.getSecond().visible = !isPackNameGood;
-        this.packDescription.getSecond().visible = !isPackDescriptionGood;
+        this.packName.getSecond().setVisible(!isPackNameGood);
+        this.packDescription.getSecond().setVisible(!isPackDescriptionGood);
 
         graphics.text(font, packName.getFirst().getMessage(), width / 2 - 150, 30, 0xFFFFFFFF);
         graphics.text(font, packDescription.getFirst().getMessage(), width / 2 - 150, 65, 0xFFFFFFFF);

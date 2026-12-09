@@ -6,10 +6,10 @@ import midvightmirage.payload.client.handler.PackInfo;
 import midvightmirage.payload.client.util.screens.old.editor.PackEditionScreen;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.Nullable;
@@ -53,9 +53,9 @@ public class AddonComponent extends AbstractWidget {
     }
 
     @Override
-    public void extractWidgetRenderState(@Nullable GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+    public void extractWidgetRenderState(@Nullable GuiGraphicsExtractor graphics) {
         if (graphics == null) return;
-        if (isHoveredOrFocused()) {
+        if (isHighlighted()) {
             graphics.outline(getX() - 1, getY() - 1, getWidth() + 2, getHeight() + 2, 0xFFFFFFFF);
         }
         graphics.fill(getX(), getY(), getRight(), getBottom(), 0xAA343434);
@@ -68,7 +68,7 @@ public class AddonComponent extends AbstractWidget {
             icon = Identifier.fromNamespaceAndPath("payload_packs", this.pack.getId());
         }
         graphics.blit(
-                RenderPipelines.GUI_TEXTURED,
+                GuiPipeline.TEXTURED,
                 icon,
                 getX() + 5,
                 getY() + 5,

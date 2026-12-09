@@ -10,6 +10,7 @@ public class PackEditionScreen extends Screen {
     private final Screen parent;
 
     public PackEditionScreen(PackInfo.Pack pack, Screen parent) {
+        assert pack.getName() != null;
         super(Component.translatable("payload.addons.editing", pack.getName()));
         this.pack = pack;
         this.parent = parent;
@@ -21,7 +22,7 @@ public class PackEditionScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
         graphics.centeredText(font, title, width / 2, 10, 0xFFFFFFFF);
     }
 

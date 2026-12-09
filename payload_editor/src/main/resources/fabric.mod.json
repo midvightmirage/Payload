@@ -1,5 +1,10 @@
 {
   "schemaVersion": 1,
   "id": "payload_editor",
-  "version": "compose=1.13.0-rc01"
+  "version": "Compose=1.13.0-rc01",
+  "custom": {
+    "modmenu": {
+      "parent": {"id": "payload"}
+    }
+  }
 }

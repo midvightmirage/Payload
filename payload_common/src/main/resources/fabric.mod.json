@@ -1,5 +1,10 @@
 {
   "schemaVersion": 1,
   "id": "payload_commons",
-  "version": "null"
+  "version": "Unknown",
+  "custom": {
+    "modmenu": {
+      "parent": {"id": "payload"}
+    }
+  }
 }
