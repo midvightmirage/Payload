@@ -1,5 +1,6 @@
 package midvightmirage.payload_editor
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.material.icons.Icons
@@ -34,7 +35,11 @@ import kotlinx.coroutines.launch
 import androidx.compose.foundation.lazy.grid.*
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.graphics.*
+import androidx.compose.ui.graphics.vector.*
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.disabled
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import com.google.gson.GsonBuilder
 import dev.vicart.compose.material.symbols.MaterialSymbol
@@ -45,6 +50,7 @@ import java.io.File
 import java.nio.file.Path
 import kotlin.io.path.absolutePathString
 import kotlin.io.path.exists
+import kotlin.properties.Delegates
 
 /*
 * Views:
@@ -52,6 +58,44 @@ import kotlin.io.path.exists
 * - Grid View
 * - View Agenda
 */
+
+object MissingNo {
+    private val Black = SolidColor(Color(0xFF000000))
+    private val Magenta = SolidColor(Color(0xFFF800F8))
+
+    val Texture: ImageVector by lazy {
+        ImageVector.Builder(
+            name = "MissingNo",
+            defaultWidth = 64.dp,
+            defaultHeight = 64.dp,
+            viewportWidth = 16f,
+            viewportHeight = 16f,
+        ).apply {
+            // Black base covering everything (avoids hairline seams between quadrants)
+            path(fill = Black) {
+                moveTo(0f, 0f)
+                horizontalLineTo(16f)
+                verticalLineTo(16f)
+                horizontalLineTo(0f)
+                close()
+            }
+            // Magenta: top-right and bottom-left quadrants
+            path(fill = Magenta) {
+                moveTo(8f, 0f)
+                horizontalLineTo(16f)
+                verticalLineTo(8f)
+                horizontalLineTo(8f)
+                close()
+
+                moveTo(0f, 8f)
+                horizontalLineTo(8f)
+                verticalLineTo(16f)
+                horizontalLineTo(0f)
+                close()
+            }
+        }.build()
+    }
+}
 
 class ButtonInfo(
     val text: String,
@@ -179,6 +223,59 @@ object PayloadEditor {
             return translated
         } catch (_: Exception) {
             return fakeTranslated
+        }
+    }
+
+    @Composable
+    private fun PackCard(mode: String, index: Int, scale: Float = 1.0f) {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            if (mode != "agenda") {
+                Image(
+                    imageVector = MissingNo.Texture,
+                    contentDescription = null,
+                    modifier = Modifier
+                        .width((scale * 75).dp)
+                        .height((scale * 75).dp)
+                )
+            }
+
+            if (mode != "grid") {
+                Card(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height((scale * 75).dp)
+                ) {
+                    Box(
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        if (mode == "agenda") {
+                            Image(
+                                imageVector = MissingNo.Texture,
+                                contentDescription = null,
+                                contentScale = ContentScale.FillBounds,
+                                modifier = Modifier
+                                    .fillMaxSize()
+                            )
+                        } else {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .padding((12 * scale).dp, (8 * scale).dp),
+                                contentAlignment = Alignment.TopStart
+                            ) {
+                                Text(
+                                    "Item ${index + 1}",
+                                    fontSize = (16 * scale).sp,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
+                        }
+                    }
+                }
+            }
         }
     }
 
@@ -326,6 +423,17 @@ object PayloadEditor {
         }
     }
 
+    private fun getPacksDir(): Path {
+        lateinit var gameDir: Path
+        try {
+            gameDir = FabricLoader.getInstance().gameDir
+        } catch (_: Exception) {
+            gameDir = Path.of("run/")
+            print(gameDir.toAbsolutePath())
+        }
+        return gameDir.resolve("payload/packs/")
+    }
+
     @Volatile
     private var running = false
 
@@ -354,19 +462,23 @@ object PayloadEditor {
         }, "PayloadEditor").apply { isDaemon = true }.start()
     }
 
-    @OptIn(ExperimentalMaterial3Api::class, ExperimentalComposeUiApi::class)
-    private fun runApplication() = application(exitProcessOnExit = false) {
+    @OptIn(ExperimentalComposeUiApi::class)
+    fun runApplication() = application(exitProcessOnExit = false) {
         val isDarkMode = remember { WindowsTheme.isDarkMode() }
+
+        val windowState = rememberWindowState(
+            width = 1280.dp,
+            height = 720.dp,
+            position = WindowPosition.Aligned(Alignment.Center)
+        )
 
         Window(
             onCloseRequest = ::exitApplication,
             title = "Payload Editor",
-            state = rememberWindowState(
-                width = 1280.dp,
-                height = 720.dp,
-                position = WindowPosition.Aligned(Alignment.Center)
-            )
+            state = windowState
         ) {
+            val packScale by remember { derivedStateOf { windowState.size.height / 720.dp } }
+
             composeWindow = LocalAwtWindow.current as ComposeWindow
 
             LaunchedEffect(isDarkMode) {
@@ -521,6 +633,23 @@ object PayloadEditor {
                                     }
                                 )
 
+                                var packRows = 5
+                                var packColumns by Delegates.notNull<Int>()
+
+                                packColumns = when (viewMode) {
+                                    "grid" -> {
+                                        11
+                                    }
+
+                                    "agenda" -> {
+                                        7
+                                    }
+
+                                    else -> {
+                                        3
+                                    }
+                                }
+
                                 Box(
                                     modifier = Modifier
                                         .fillMaxWidth()
@@ -528,9 +657,9 @@ object PayloadEditor {
                                     contentAlignment = Alignment.TopCenter
                                 ) {
                                     LazyVerticalGrid(
-                                        columns = GridCells.Fixed(3),
+                                        columns = GridCells.Fixed(packColumns),
                                         modifier = Modifier
-                                            .widthIn(max = 1000.dp)
+                                            .widthIn(max = (1000 * packScale).dp)
                                             .fillMaxWidth()
                                             .fillMaxHeight()
                                             .clipToBounds(),
@@ -539,19 +668,8 @@ object PayloadEditor {
                                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                                         contentPadding = PaddingValues(12.dp)
                                     ) {
-                                        items(15) { index ->
-                                            Card(
-                                                modifier = Modifier
-                                                    .fillMaxWidth()
-                                                    .height(75.dp)
-                                            ) {
-                                                Box(
-                                                    modifier = Modifier.fillMaxSize(),
-                                                    contentAlignment = Alignment.Center
-                                                ) {
-                                                    Text("Item ${index + 1}")
-                                                }
-                                            }
+                                        items(packColumns * packRows) { index ->
+                                            PackCard(viewMode, index, packScale)
                                         }
                                     }
                                 }
@@ -626,14 +744,7 @@ object PayloadEditor {
                                 CreatePackDialog(
                                     onDismiss = { showCreateDialog = false },
                                     onCreate = { name, desc, id, ver ->
-                                        var gameDir: Path? = null
-                                        try {
-                                            gameDir = FabricLoader.getInstance().gameDir
-                                        } catch (_: Exception) {
-                                            gameDir = Path.of("run/")
-                                            print(gameDir.toAbsolutePath())
-                                        }
-                                        val packsDir = gameDir.resolve("payload/packs/")
+                                        val packsDir = getPacksDir()
                                         val packFolderName = name.replace(" ", "")
                                         if (packsDir.resolve(packFolderName).exists()) {
                                             return@CreatePackDialog
