@@ -7,7 +7,11 @@
     "TitleScreenMixin",
     "accessor.ScreenAccessor",
     "BuiltInPackSourceMixin",
-    "MixinLoadingOverlay"
+    "MixinLoadingOverlay",
+
+    "MixinCamera",
+    "MixinClientAvatarState",
+    "MixinHud"
   ],
   "injectors": {
     "defaultRequire": 1

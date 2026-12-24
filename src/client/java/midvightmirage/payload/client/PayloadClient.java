@@ -9,5 +9,7 @@ public class PayloadClient implements ClientModInitializer {
     public void onInitializeClient() {
         System.setProperty("java.awt.headless", "false");
         PayloadHandler.INSTANCE.bootstrap();
+
+        PayloadClientNetworking.register();
     }
 }

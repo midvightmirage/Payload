@@ -117,20 +117,6 @@ class ButtonInfo(
         menu = menu,
         onClick = onClick
     )
-
-    /*
-    companion object {
-        @Suppress("UNCHECKED_CAST")
-        fun fromMap(map: Map<String, Any>): ButtonInfo {
-            return ButtonInfo(
-                text = map["text"] as String,
-                icon = map["icon"] as String,
-                square = map.getOrDefault("square", false) as Boolean,
-                onClick = map["onClick"] as () -> Unit
-            )
-        }
-    }
-     */
 }
 
 object PayloadEditor {
