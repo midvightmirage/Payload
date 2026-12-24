@@ -30,7 +30,6 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.Collection;
 import java.util.stream.Collectors;
-// Let your IDE import FloatArgument, IntegerArgument and StringArgument
 
 public class PayloadCommandRegistry {
     private static final SuggestionProvider<CommandSourceStack> PRESETS = SuggestionProviders.serverOnly(
