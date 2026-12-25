@@ -9,10 +9,7 @@ public class PayloadDataGenerator implements DataGeneratorEntrypoint {
     public void onInitializeDataGenerator(FabricDataGenerator fabricDataGenerator) {
         FabricDataGenerator.Pack pack = fabricDataGenerator.createPack();
 
-        pack.addProvider(
-                (dataOutput, registryLookup) ->
-                        new PayloadLangProvider(dataOutput, registryLookup, pack)
-        );
+        pack.addProvider(PayloadLangProvider::new);
         pack.addProvider(PayloadModelProvider::new);
     }
 }
