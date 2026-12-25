@@ -80,6 +80,7 @@ object MissingNo {
 
 object PayloadEditor {
     @JvmField
+    /// Fallback, placeholder translations
     var translations = mapOf(
         "search" to "Search",
 
