@@ -1,5 +1,9 @@
 package midvightmirage.payload_editor
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.input.TextFieldState
@@ -32,15 +36,14 @@ import androidx.compose.foundation.lazy.*
 import androidx.compose.ui.window.WindowPosition
 import kotlinx.coroutines.launch
 
-import androidx.compose.foundation.lazy.grid.*
-import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.draw.*
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.vector.*
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import com.google.gson.Gson
 import com.google.gson.GsonBuilder
 import dev.vicart.compose.material.symbols.MaterialSymbol
 import midvightmirage.payload.client.handler.PackInfo
@@ -50,7 +53,14 @@ import java.io.File
 import java.nio.file.Path
 import kotlin.io.path.absolutePathString
 import kotlin.io.path.exists
+import kotlin.io.path.isDirectory
+import kotlin.io.path.listDirectoryEntries
 import kotlin.properties.Delegates
+
+import androidx.compose.foundation.hoverable
+import androidx.compose.foundation.interaction.collectIsHoveredAsState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 
 /*
 * Views:
@@ -171,7 +181,9 @@ object PayloadEditor {
                     MaterialSymbol.Outlined(
                         icon = data.icon,
                         size = 40.dp,
-                        modifier = Modifier.align(if (data.square) Alignment.Center else Alignment.CenterStart)
+                        modifier = Modifier
+                            .align(if (data.square) Alignment.Center else Alignment.CenterStart)
+                            .offset(x = (if (data.square) 0 else 5).dp)
                     )
 
                     if (!data.square)
@@ -214,51 +226,75 @@ object PayloadEditor {
 
     @Composable
     private fun PackCard(mode: String, index: Int, scale: Float = 1.0f) {
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            if (mode != "agenda") {
-                Image(
-                    imageVector = MissingNo.Texture,
-                    contentDescription = null,
-                    modifier = Modifier
-                        .width((scale * 75).dp)
-                        .height((scale * 75).dp)
-                )
-            }
+        val pack = packMap.toList()[index].second.pack
 
-            if (mode != "grid") {
-                Card(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height((scale * 75).dp)
-                ) {
-                    Box(
-                        modifier = Modifier.fillMaxSize(),
-                        contentAlignment = Alignment.Center
+        val interactionSource = remember { MutableInteractionSource() }
+        val isHovered by interactionSource.collectIsHoveredAsState()
+
+        Box(
+            modifier = Modifier.hoverable(interactionSource) // this was missing
+        ) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                if (mode != "agenda") {
+                    Image(
+                        imageVector = MissingNo.Texture,
+                        contentDescription = null,
+                        modifier = Modifier.size((scale * 75).dp)
+                    )
+                }
+
+                if (mode != "grid") {
+                    Card(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height((scale * 75).dp)
                     ) {
                         if (mode == "agenda") {
                             Image(
                                 imageVector = MissingNo.Texture,
                                 contentDescription = null,
                                 contentScale = ContentScale.FillBounds,
-                                modifier = Modifier
-                                    .fillMaxSize()
+                                modifier = Modifier.fillMaxSize()
                             )
                         } else {
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxSize()
-                                    .padding((12 * scale).dp, (8 * scale).dp),
-                                contentAlignment = Alignment.TopStart
+                            Column(
+                                modifier = Modifier.padding((12 * scale).dp, (8 * scale).dp)
                             ) {
                                 Text(
-                                    "Item ${index + 1}",
+                                    pack.name ?: "Unnamed",
                                     fontSize = (16 * scale).sp,
                                     fontWeight = FontWeight.Bold
                                 )
+                                Text(
+                                    pack.description ?: "",
+                                    fontSize = (12 * scale).sp,
+                                    color = Color.Gray,
+                                    lineHeight = 14.sp
+                                )
                             }
                         }
+                    }
+                }
+            }
+
+            // Operation icons, drawn over the content
+            // Operation icons, drawn over the content
+            AnimatedVisibility(
+                visible = isHovered,
+                modifier = Modifier.align(Alignment.BottomEnd), // align goes here now, not on the Row
+                enter = fadeIn(tween(durationMillis = 150)),
+                exit = fadeOut(tween(durationMillis = 150))
+            ) {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy((-16).dp),
+                ) {
+                    IconButton(onClick = {}) {
+                        Icon(Icons.Default.Edit, contentDescription = null)
+                    }
+                    IconButton(onClick = {}) {
+                        Icon(Icons.Default.Delete, contentDescription = null)
                     }
                 }
             }
@@ -415,15 +451,39 @@ object PayloadEditor {
             gameDir = FabricLoader.getInstance().gameDir
         } catch (_: Exception) {
             gameDir = Path.of("run/")
-            print(gameDir.toAbsolutePath())
         }
         return gameDir.resolve("payload/packs/")
     }
+
+    val gson: Gson = GsonBuilder().setPrettyPrinting().create()
 
     @Volatile
     private var running = false
 
     var composeWindow: ComposeWindow? = null
+
+    var packMap: MutableMap<String, PackInfo> = mutableMapOf()
+
+    fun reload() {
+        val packs = getPacksDir()
+            .listDirectoryEntries()
+            .filter { it.isDirectory() }
+
+        packMap.clear()
+
+        for (packPath in packs) {
+            val packInfoPath = packPath.resolve("pack.json")
+            if (!packInfoPath.exists()) continue
+
+            val packInfoFile = packInfoPath.toFile()
+
+            val packFolderName = packPath.fileName.toString()
+            val packInfo = gson.fromJson(packInfoFile.bufferedReader(), PackInfo::class.java)
+
+            packMap[packFolderName] = packInfo
+        }
+
+    }
 
     @JvmStatic
     fun launch() {
@@ -450,6 +510,8 @@ object PayloadEditor {
 
     @OptIn(ExperimentalComposeUiApi::class)
     fun runApplication() = application(exitProcessOnExit = false) {
+        reload()
+
         val isDarkMode = remember { WindowsTheme.isDarkMode() }
 
         val windowState = rememberWindowState(
@@ -463,7 +525,7 @@ object PayloadEditor {
             title = "Payload Editor",
             state = windowState
         ) {
-            val packScale by remember { derivedStateOf { windowState.size.height / 720.dp } }
+            val packScale by remember { derivedStateOf { (windowState.size.height / 720.dp) * 1.15f } }
 
             composeWindow = LocalAwtWindow.current as ComposeWindow
 
@@ -551,7 +613,7 @@ object PayloadEditor {
                                 Row(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .height(56.dp)
+                                        .height(80.dp)
                                         .padding(horizontal = 8.dp),
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
@@ -565,7 +627,40 @@ object PayloadEditor {
                                         style = MaterialTheme.typography.titleMedium
                                     )
 
-                                    Spacer(Modifier.weight(1f))
+                                    Box(
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .padding(horizontal = 16.dp),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        SearchBar(
+                                            modifier = Modifier.semantics { traversalIndex = 0f },
+                                            state = searchBarState,
+                                            inputField = {
+                                                SearchBarDefaults.InputField(
+                                                    modifier = Modifier
+                                                        .fillMaxWidth()
+                                                        .height(56.dp), // search bar height
+                                                    searchBarState = searchBarState,
+                                                    textFieldState = textFieldState,
+                                                    onSearch = {
+                                                        // Handle search
+                                                    },
+                                                    placeholder = { Text(translate("search")) },
+                                                    leadingIcon = convertIcon(Icons.Default.Search),
+                                                    trailingIcon = {
+                                                        if (textFieldState.text.isNotEmpty()) {
+                                                            IconButton(
+                                                                onClick = { textFieldState.edit { replace(0, length, "") } }
+                                                            ) {
+                                                                Icon(Icons.Default.Close, contentDescription = "Clear search")
+                                                            }
+                                                        }
+                                                    }
+                                                )
+                                            }
+                                        )
+                                    }
 
                                     IconButton(onClick = { showCreateDialog = true }) {
                                         MaterialSymbol.Outlined(
@@ -574,88 +669,64 @@ object PayloadEditor {
                                         )
                                     }
 
-                                    IconButton(onClick = { }) {
-                                        Icon(Icons.Default.FolderOpen, contentDescription = "Open")
+                                    IconButton(onClick = { reload() }) {
+                                        MaterialSymbol.Outlined(
+                                            icon = "refresh",
+                                            size = 24.dp
+                                        )
                                     }
 
                                     IconButton(onClick = { }) {
+                                        Icon(Icons.Default.Edit, contentDescription = "Edit")
+                                    }
+
+                                    Box(
+                                        modifier = Modifier
+                                            .minimumInteractiveComponentSize()
+                                            .size(IconButtonDefaults.smallContainerSize())
+                                            .alpha(0.38f)
+                                            .semantics { disabled() },
+                                        contentAlignment = Alignment.Center,
+                                    ) {
                                         Icon(Icons.Default.Save, contentDescription = "Save")
                                     }
                                 }
 
-                                SearchBar(
-                                    modifier = Modifier
-                                        .align(Alignment.CenterHorizontally)
-                                        .padding(16.dp)
-                                        .fillMaxWidth()
-                                        .widthIn(max = 600.dp)
-                                        .semantics { traversalIndex = 0f },
-                                    state = searchBarState,
-                                    inputField = {
-                                        SearchBarDefaults.InputField(
-                                            searchBarState = searchBarState,
-                                            textFieldState = textFieldState,
-                                            onSearch = {
-                                                // Handle search
-                                            },
-                                            placeholder = {
-                                                Text(translate("search"))
-                                            },
-                                            leadingIcon = convertIcon(Icons.Default.Search),
-                                            trailingIcon = {
-                                                if (textFieldState.text.isNotEmpty()) {
-                                                    IconButton(
-                                                        onClick = {
-                                                            textFieldState.edit {
-                                                                replace(0, length, "")
-                                                            }
-                                                        }
-                                                    ) {
-                                                        Icon(Icons.Default.Close, contentDescription = "Clear search")
-                                                    }
-                                                }
-                                            }
-                                        )
-                                    }
-                                )
-
-                                var packRows = 5
                                 var packColumns by Delegates.notNull<Int>()
 
                                 packColumns = when (viewMode) {
-                                    "grid" -> {
-                                        11
-                                    }
-
-                                    "agenda" -> {
-                                        7
-                                    }
-
-                                    else -> {
-                                        3
-                                    }
+                                    "grid" -> 11
+                                    "agenda" -> 7
+                                    else -> 3
                                 }
 
-                                Box(
+                                BoxWithConstraints(
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .weight(1f),
                                     contentAlignment = Alignment.TopCenter
                                 ) {
-                                    LazyVerticalGrid(
-                                        columns = GridCells.Fixed(packColumns),
+                                    val contentWidth = minOf(maxWidth, (1000 * packScale).dp)
+
+                                    val columns = if (viewMode == "agenda") 7 else 3
+                                    // 24.dp is the side padding; the extra 1.dp stops rounding from wrapping a column early
+                                    val itemWidth = (contentWidth - 24.dp - 12.dp * (columns - 1) - 1.dp) / columns
+
+                                    FlowRow(
                                         modifier = Modifier
-                                            .widthIn(max = (1000 * packScale).dp)
-                                            .fillMaxWidth()
+                                            .width(contentWidth)
                                             .fillMaxHeight()
-                                            .clipToBounds(),
-                                        userScrollEnabled = true,
-                                        verticalArrangement = Arrangement.spacedBy(12.dp),
-                                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                                        contentPadding = PaddingValues(12.dp)
+                                            .clipToBounds()
+                                            .verticalScroll(rememberScrollState())
+                                            .padding(start = 12.dp, top = 12.dp, end = 12.dp, bottom = 100.dp),
+                                        horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
+                                        verticalArrangement = Arrangement.spacedBy(12.dp)
                                     ) {
-                                        items(packColumns * packRows) { index ->
-                                            PackCard(viewMode, index, packScale)
+                                        repeat(packMap.size) { index ->
+                                            // grid items keep their natural size, the others get a column width
+                                            Box(if (viewMode == "grid") Modifier else Modifier.width(itemWidth)) {
+                                                PackCard(viewMode, index, packScale)
+                                            }
                                         }
                                     }
                                 }
@@ -710,7 +781,7 @@ object PayloadEditor {
                                         ButtonInfo(
                                             translation = { "footer.refresh" },
                                             icon = "refresh"
-                                        ) {},
+                                        ) { reload() },
                                         ButtonInfo(
                                             translation = { "footer.exit" },
                                             icon = "exit_to_app"
@@ -735,7 +806,6 @@ object PayloadEditor {
                                         if (packsDir.resolve(packFolderName).exists()) {
                                             return@CreatePackDialog
                                         }
-                                        val gson = GsonBuilder().setPrettyPrinting().create()
                                         val packInfo = PackInfo()
                                         packInfo.pack = PackInfo.Pack()
                                         packInfo.pack.id = id
