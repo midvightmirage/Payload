@@ -182,10 +182,9 @@ object PayloadEditor {
     @Volatile
     private var running = false
 
-    var composeWindow: ComposeWindow? = null
+    private var composeWindow: ComposeWindow? = null
 
     var packMap: MutableMap<String, PackInfo> = mutableMapOf()
-
     lateinit var currentlyEditing: MutableState<String?>
 
     fun reload() {
