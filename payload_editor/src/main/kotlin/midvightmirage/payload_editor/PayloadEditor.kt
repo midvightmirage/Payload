@@ -230,6 +230,8 @@ object PayloadEditor {
         }, "PayloadEditor").apply { isDaemon = true }.start()
     }
 
+    lateinit var selectedElement: MutableState<String>
+
     @OptIn(ExperimentalComposeUiApi::class)
     fun runApplication() = application(exitProcessOnExit = false) {
         reload()
@@ -269,7 +271,7 @@ object PayloadEditor {
                     val action: MutableState<AppFunction?> = remember { mutableStateOf(null) }
                     var currentScreen = ::PacksScreen
 
-                    val selectedElement: MutableState<String> = remember { mutableStateOf("packs") }
+                    selectedElement = remember { mutableStateOf("packs") }
 
                     currentlyEditing = remember { mutableStateOf(null) }
 
@@ -365,9 +367,6 @@ object PayloadEditor {
                         if (action.value != null) {
                             if (action.value is SwitchScreenFunction) {
                                 val a = action.value as SwitchScreenFunction
-                                if (a.screen == ::EditScreen) {
-                                    selectedElement.value = "editor"
-                                }
                                 currentScreen = a.screen as KComposableFunction7<WindowState, CoroutineScope, FocusManager, () -> Unit, @Composable (() -> Unit), @Composable (() -> Unit), MutableState<AppFunction?>, Unit>
                             }
                             action.value = null
