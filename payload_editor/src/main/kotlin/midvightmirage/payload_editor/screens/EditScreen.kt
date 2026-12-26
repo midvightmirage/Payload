@@ -9,18 +9,28 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Save
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.focus.FocusManager
+import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.WindowState
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
+import midvightmirage.payload_editor.PayloadEditor.currentlyEditing
+import midvightmirage.payload_editor.PayloadEditor.packMap
 import midvightmirage.payload_editor.util.AppFunction
 
 @Composable
@@ -34,7 +44,10 @@ fun EditScreen(
     rightHeaderSide: @Composable () -> Unit,
 
     action: MutableState<AppFunction?>
-) {
+): String {
+    val packFolder = currentlyEditing.value!!
+    val pack = packMap[packFolder]!!.pack
+
     Box(Modifier.fillMaxSize()) {
         Column(
             modifier = Modifier
@@ -68,8 +81,21 @@ fun EditScreen(
 
                 }
 
+                Box(
+                    modifier = Modifier
+                        .minimumInteractiveComponentSize()
+                        .size(IconButtonDefaults.smallContainerSize())
+                        .alpha(0.38f)
+                        .semantics { disabled() },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(Icons.Default.Save, contentDescription = "Save")
+                }
+
                 rightHeaderSide()
             }
         }
     }
+
+    return "Editing \"$packFolder\""
 }

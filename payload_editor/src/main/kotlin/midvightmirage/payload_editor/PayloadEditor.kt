@@ -233,6 +233,7 @@ object PayloadEditor {
     private lateinit var selectedElement: MutableState<String>
     private lateinit var currentScreen: MutableState<ValidScreen>
 
+    @Suppress("UNCHECKED_CAST")
     private fun parseAppFunction(action: AppFunction?) {
         if (action is MultiAppFunction) {
             for (f in action.functions) {
@@ -245,7 +246,7 @@ object PayloadEditor {
             return
         }
         if (action is SwitchScreenFunction) {
-            currentScreen.value = action.screen as KComposableFunction7<WindowState, CoroutineScope, FocusManager, () -> Unit, @Composable (() -> Unit), @Composable (() -> Unit), MutableState<AppFunction?>, Unit>
+            currentScreen.value = action.screen as KComposableFunction7<WindowState, CoroutineScope, FocusManager, () -> Unit, @Composable () -> Unit, @Composable () -> Unit, MutableState<AppFunction?>, String?>
             return
         }
     }
@@ -289,6 +290,8 @@ object PayloadEditor {
                     val action: MutableState<AppFunction?> = remember { mutableStateOf(null) }
                     currentScreen = remember { mutableStateOf(::PacksScreen) }
 
+                    val additionalTitle: MutableState<String?> = remember { mutableStateOf(null) }
+
                     selectedElement = remember { mutableStateOf("packs") }
 
                     currentlyEditing = remember { mutableStateOf(null) }
@@ -302,7 +305,9 @@ object PayloadEditor {
                         drawerContent = {
                             ModalDrawerSheet {
                                 Text(
-                                    "Payload Editor",
+                                    "Payload Editor" + (
+                                            if (additionalTitle.value != null) " - ${additionalTitle.value}" else ""
+                                    ),
                                     modifier = Modifier.padding(16.dp),
                                     style = MaterialTheme.typography.titleMedium
                                 )
@@ -357,7 +362,7 @@ object PayloadEditor {
                             }
                         }
                     ) {
-                        currentScreen.value(
+                        additionalTitle.value = currentScreen.value(
                             windowState,
                             scope,
                             focusManager,
@@ -368,25 +373,16 @@ object PayloadEditor {
                                 }
 
                                 Text(
-                                    text = "Payload Editor",
+                                    text = "Payload Editor" + (if (additionalTitle.value != null) " - ${additionalTitle.value}" else ""),
                                     modifier = Modifier.padding(start = 8.dp),
                                     style = MaterialTheme.typography.titleMedium
                                 )
                             },
-                            {
-                                Box(
-                                    modifier = Modifier
-                                        .minimumInteractiveComponentSize()
-                                        .size(IconButtonDefaults.smallContainerSize())
-                                        .alpha(0.38f)
-                                        .semantics { disabled() },
-                                    contentAlignment = Alignment.Center,
-                                ) {
-                                    Icon(Icons.Default.Save, contentDescription = "Save")
-                                }
-                            },
+                            {},
                             action
                         )
+
+                        composeWindow!!.title = "Payload Editor" + (if (additionalTitle.value != null) " - ${additionalTitle.value}" else "")
 
                         if (action.value != null) {
                             parseAppFunction(action.value)

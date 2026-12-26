@@ -97,7 +97,8 @@ class ButtonInfo(
 
 @Composable
 private fun PackCard(mode: String, index: Int, scale: Float = 1.0f, action: MutableState<AppFunction?>) {
-    val pack = packMap.toList()[index].second.pack
+    (val packFolder = first, val second) = packMap.toList()[index]
+    val pack = second.pack
 
     val interactionSource = remember { MutableInteractionSource() }
     val isHovered by interactionSource.collectIsHoveredAsState()
@@ -161,7 +162,7 @@ private fun PackCard(mode: String, index: Int, scale: Float = 1.0f, action: Muta
                 horizontalArrangement = Arrangement.spacedBy((-16).dp),
             ) {
                 IconButton(onClick = {
-                    PayloadEditor.currentlyEditing.value = pack.id
+                    PayloadEditor.currentlyEditing.value = packFolder
                     action.value = SwitchScreenAndElementFunction(
                         ::EditScreen,
                         "editor"
@@ -237,7 +238,7 @@ fun PacksScreen(
     rightHeaderSide: @Composable () -> Unit,
 
     action: MutableState<AppFunction?>
-) {
+): String? {
     val packScale by remember { derivedStateOf { (windowState.size.height / 720.dp) * 1.15f } }
 
     val searchBarState = rememberSearchBarState()
@@ -456,4 +457,6 @@ fun PacksScreen(
             )
         }
     }
+
+    return null
 }

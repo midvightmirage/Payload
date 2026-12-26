@@ -16,4 +16,4 @@ typealias ValidScreen = @Composable (
     rightHeaderSide: @Composable () -> Unit,
 
     action: MutableState<AppFunction?>
-) -> Unit
+) -> String?
