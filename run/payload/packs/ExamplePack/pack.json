@@ -4,9 +4,6 @@
     "id": "example",
     "description": "Just an example pack",
     "version": "1.0.0",
-    "icon": "icon.png",
-    "dependencies": {
-      "cloth-config": ">=21.11.153"
-    }
+    "icon": "icon.png"
   }
 }
