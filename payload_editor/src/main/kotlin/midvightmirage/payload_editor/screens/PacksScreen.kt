@@ -30,27 +30,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.Menu
-import androidx.compose.material.icons.filled.Save
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.DrawerState
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SearchBar
-import androidx.compose.material3.SearchBarDefaults
-import androidx.compose.material3.Text
-import androidx.compose.material3.minimumInteractiveComponentSize
-import androidx.compose.material3.rememberSearchBarState
+import androidx.compose.material.icons.filled.*
+import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -58,13 +41,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.focus.FocusManager
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.traversalIndex
@@ -78,12 +58,16 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import midvightmirage.payload.client.handler.PackInfo
 import midvightmirage.payload_editor.MissingNo
+import midvightmirage.payload_editor.PayloadEditor
+import midvightmirage.payload_editor.PayloadEditor.convertIcon
 import midvightmirage.payload_editor.PayloadEditor.getPacksDir
 import midvightmirage.payload_editor.PayloadEditor.gson
 import midvightmirage.payload_editor.PayloadEditor.packMap
 import midvightmirage.payload_editor.PayloadEditor.reload
 import midvightmirage.payload_editor.PayloadEditor.translate
 import midvightmirage.payload_editor.dialogs.CreatePackDialog
+import midvightmirage.payload_editor.util.AppFunction
+import midvightmirage.payload_editor.util.functions.SwitchScreenFunction
 import java.io.File
 import kotlin.io.path.absolutePathString
 import kotlin.io.path.exists
@@ -112,7 +96,7 @@ class ButtonInfo(
 }
 
 @Composable
-private fun PackCard(mode: String, index: Int, scale: Float = 1.0f) {
+private fun PackCard(mode: String, index: Int, scale: Float = 1.0f, action: MutableState<AppFunction?>) {
     val pack = packMap.toList()[index].second.pack
 
     val interactionSource = remember { MutableInteractionSource() }
@@ -177,7 +161,10 @@ private fun PackCard(mode: String, index: Int, scale: Float = 1.0f) {
             Row(
                 horizontalArrangement = Arrangement.spacedBy((-16).dp),
             ) {
-                IconButton(onClick = {}) {
+                IconButton(onClick = {
+                    PayloadEditor.currentlyEditing.value = pack.id
+                    action.value = SwitchScreenFunction(::EditScreen)
+                }) {
                     Icon(Icons.Default.Edit, contentDescription = null)
                 }
                 IconButton(onClick = {}) {
@@ -237,19 +224,17 @@ private fun BottomButton(data: ButtonInfo) {
     }
 }
 
-private fun convertIcon(icon: ImageVector): @Composable (() -> Unit) {
-    return {
-        Icon(icon, contentDescription = null)
-    }
-}
-
 @Composable
 fun PacksScreen(
     windowState: WindowState,
     scope: CoroutineScope,
     focusManager: FocusManager,
-    drawerState: DrawerState,
     exitApplication: () -> Unit,
+
+    leftHeaderSide: @Composable () -> Unit,
+    rightHeaderSide: @Composable () -> Unit,
+
+    action: MutableState<AppFunction?>
 ) {
     val packScale by remember { derivedStateOf { (windowState.size.height / 720.dp) * 1.15f } }
 
@@ -281,15 +266,7 @@ fun PacksScreen(
                     .padding(horizontal = 8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                IconButton(onClick = { scope.launch { drawerState.open() } }) {
-                    Icon(Icons.Default.Menu, contentDescription = "Menu")
-                }
-
-                Text(
-                    text = "Payload Editor",
-                    modifier = Modifier.padding(start = 8.dp),
-                    style = MaterialTheme.typography.titleMedium
-                )
+                leftHeaderSide()
 
                 Box(
                     modifier = Modifier
@@ -344,16 +321,7 @@ fun PacksScreen(
                     Icon(Icons.Default.Edit, contentDescription = "Edit")
                 }
 
-                Box(
-                    modifier = Modifier
-                        .minimumInteractiveComponentSize()
-                        .size(IconButtonDefaults.smallContainerSize())
-                        .alpha(0.38f)
-                        .semantics { disabled() },
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(Icons.Default.Save, contentDescription = "Save")
-                }
+                rightHeaderSide()
             }
 
             var packColumns by Delegates.notNull<Int>()
@@ -373,7 +341,6 @@ fun PacksScreen(
                 val contentWidth = minOf(maxWidth, (1000 * packScale).dp)
 
                 val columns = if (viewMode == "agenda") 7 else 3
-                // 24.dp is the side padding; the extra 1.dp stops rounding from wrapping a column early
                 val itemWidth = (contentWidth - 24.dp - 12.dp * (columns - 1) - 1.dp) / columns
 
                 FlowRow(
@@ -389,7 +356,7 @@ fun PacksScreen(
                     repeat(packMap.size) { index ->
                         // grid items keep their natural size, the others get a column width
                         Box(if (viewMode == "grid") Modifier else Modifier.width(itemWidth)) {
-                            PackCard(viewMode, index, packScale)
+                            PackCard(viewMode, index, packScale, action)
                         }
                     }
                 }

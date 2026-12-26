@@ -16,6 +16,7 @@ import androidx.compose.ui.semantics.semantics
 import midvightmirage.payload_editor.system.*
 
 import androidx.compose.material.icons.filled.*
+import androidx.compose.runtime.internal.KComposableFunction7
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.window.rememberWindowState
 
@@ -24,11 +25,14 @@ import androidx.compose.ui.window.WindowPosition
 import kotlinx.coroutines.launch
 
 import androidx.compose.ui.draw.*
+import androidx.compose.ui.focus.FocusManager
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.vector.*
 import androidx.compose.ui.semantics.disabled
+import androidx.compose.ui.window.WindowState
 import com.google.gson.Gson
 import com.google.gson.GsonBuilder
+import kotlinx.coroutines.CoroutineScope
 import midvightmirage.payload.client.handler.PackInfo
 import net.fabricmc.loader.api.FabricLoader
 import net.minecraft.client.resources.language.I18n
@@ -39,6 +43,8 @@ import kotlin.io.path.listDirectoryEntries
 
 
 import midvightmirage.payload_editor.screens.*
+import midvightmirage.payload_editor.util.AppFunction
+import midvightmirage.payload_editor.util.functions.SwitchScreenFunction
 
 object MissingNo {
     private val Black = SolidColor(Color(0xFF000000))
@@ -102,6 +108,12 @@ object PayloadEditor {
         "create.pack_name.error" to "Pack Name can't be empty.",
         "create.pack_name.default" to "Example Pack"
     )
+
+    fun convertIcon(icon: ImageVector): @Composable (() -> Unit) {
+        return {
+            Icon(icon, contentDescription = null)
+        }
+    }
 
     fun translate(id: String, vararg args: Any): String {
         val fakeTranslated = translations.getOrDefault(
@@ -173,6 +185,8 @@ object PayloadEditor {
 
     var packMap: MutableMap<String, PackInfo> = mutableMapOf()
 
+    lateinit var currentlyEditing: MutableState<String?>
+
     fun reload() {
         val packs = getPacksDir()
             .listDirectoryEntries()
@@ -191,7 +205,6 @@ object PayloadEditor {
 
             packMap[packFolderName] = packInfo
         }
-
     }
 
     @JvmStatic
@@ -236,10 +249,6 @@ object PayloadEditor {
         ) {
             composeWindow = LocalAwtWindow.current as ComposeWindow
 
-            LaunchedEffect(isDarkMode) {
-                WindowsDwm.setDarkMode(composeWindow!!, isDarkMode)
-            }
-
             MaterialTheme(
                 colorScheme = if (isDarkMode) {
                     darkColorScheme()
@@ -256,6 +265,17 @@ object PayloadEditor {
                     val focusManager = LocalFocusManager.current
 
                     val drawerState = rememberDrawerState(DrawerValue.Closed)
+
+                    val action: MutableState<AppFunction?> = remember { mutableStateOf(null) }
+                    var currentScreen = ::PacksScreen
+
+                    val selectedElement: MutableState<String> = remember { mutableStateOf("packs") }
+
+                    currentlyEditing = remember { mutableStateOf(null) }
+
+                    LaunchedEffect(isDarkMode) {
+                        WindowsDwm.setDarkMode(composeWindow!!, isDarkMode)
+                    }
 
                     ModalNavigationDrawer(
                         drawerState = drawerState,
@@ -276,32 +296,82 @@ object PayloadEditor {
                                     DrawerItem(
                                         label = "Editor",
                                         icon = Icons.Default.Edit,
-                                        enabled = false,
-                                        onClick = {}
+                                        selected = selectedElement.value == "editor",
+                                        enabled = currentlyEditing.value != null,
+                                        onClick = {
+                                            scope.launch {
+                                                action.value = SwitchScreenFunction(::EditScreen)
+                                                selectedElement.value = "editor"
+                                                drawerState.close()
+                                            }
+                                        }
                                     )
                                     DrawerItem(
                                         label = "Packs",
                                         icon = Icons.Default.Folder,
-                                        selected = true,
-                                        onClick = { scope.launch { drawerState.close() } }
+                                        selected = selectedElement.value == "packs",
+                                        onClick = {
+                                            if (selectedElement.value == "editor") {
+                                                selectedElement.value = "packs"
+                                                scope.launch {
+                                                    action.value = SwitchScreenFunction(::PacksScreen)
+                                                }
+                                            }
+                                            scope.launch { drawerState.close() }
+                                        }
                                     )
                                     DrawerItem(
                                         label = "Settings",
                                         icon = Icons.Default.Settings,
                                         selected = false,
+                                        enabled = false,
                                         onClick = { scope.launch { drawerState.close() } }
                                     )
                                 }
                             }
                         }
                     ) {
-                        PacksScreen(
+                        currentScreen(
                             windowState,
                             scope,
                             focusManager,
-                            drawerState,
-                            ::exitApplication
+                            ::exitApplication,
+                            {
+                                IconButton(onClick = { scope.launch { drawerState.open() } }) {
+                                    Icon(Icons.Default.Menu, contentDescription = "Menu")
+                                }
+
+                                Text(
+                                    text = "Payload Editor",
+                                    modifier = Modifier.padding(start = 8.dp),
+                                    style = MaterialTheme.typography.titleMedium
+                                )
+                            },
+                            {
+                                Box(
+                                    modifier = Modifier
+                                        .minimumInteractiveComponentSize()
+                                        .size(IconButtonDefaults.smallContainerSize())
+                                        .alpha(0.38f)
+                                        .semantics { disabled() },
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    Icon(Icons.Default.Save, contentDescription = "Save")
+                                }
+                            },
+                            action
                         )
+
+                        if (action.value != null) {
+                            if (action.value is SwitchScreenFunction) {
+                                val a = action.value as SwitchScreenFunction
+                                if (a.screen == ::EditScreen) {
+                                    selectedElement.value = "editor"
+                                }
+                                currentScreen = a.screen as KComposableFunction7<WindowState, CoroutineScope, FocusManager, () -> Unit, @Composable (() -> Unit), @Composable (() -> Unit), MutableState<AppFunction?>, Unit>
+                            }
+                            action.value = null
+                        }
                     }
                 }
             }
