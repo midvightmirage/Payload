@@ -44,7 +44,8 @@ import kotlin.io.path.listDirectoryEntries
 
 import midvightmirage.payload_editor.screens.*
 import midvightmirage.payload_editor.util.AppFunction
-import midvightmirage.payload_editor.util.functions.SwitchScreenFunction
+import midvightmirage.payload_editor.util.ValidScreen
+import midvightmirage.payload_editor.util.functions.*
 
 object MissingNo {
     private val Black = SolidColor(Color(0xFF000000))
@@ -230,7 +231,25 @@ object PayloadEditor {
         }, "PayloadEditor").apply { isDaemon = true }.start()
     }
 
-    lateinit var selectedElement: MutableState<String>
+    private lateinit var selectedElement: MutableState<String>
+    private lateinit var currentScreen: MutableState<ValidScreen>
+
+    private fun parseAppFunction(action: AppFunction?) {
+        if (action is MultiAppFunction) {
+            for (f in action.functions) {
+                parseAppFunction(f)
+            }
+            return
+        }
+        if (action is SwitchSelectedElementFunction) {
+            selectedElement.value = action.newValue
+            return
+        }
+        if (action is SwitchScreenFunction) {
+            currentScreen.value = action.screen as KComposableFunction7<WindowState, CoroutineScope, FocusManager, () -> Unit, @Composable (() -> Unit), @Composable (() -> Unit), MutableState<AppFunction?>, Unit>
+            return
+        }
+    }
 
     @OptIn(ExperimentalComposeUiApi::class)
     fun runApplication() = application(exitProcessOnExit = false) {
@@ -269,7 +288,7 @@ object PayloadEditor {
                     val drawerState = rememberDrawerState(DrawerValue.Closed)
 
                     val action: MutableState<AppFunction?> = remember { mutableStateOf(null) }
-                    var currentScreen = ::PacksScreen
+                    currentScreen = remember { mutableStateOf(::PacksScreen) }
 
                     selectedElement = remember { mutableStateOf("packs") }
 
@@ -302,8 +321,12 @@ object PayloadEditor {
                                         enabled = currentlyEditing.value != null,
                                         onClick = {
                                             scope.launch {
-                                                action.value = SwitchScreenFunction(::EditScreen)
-                                                selectedElement.value = "editor"
+                                                if (selectedElement.value == "packs") {
+                                                    action.value = SwitchScreenAndElementFunction(
+                                                        ::EditScreen,
+                                                        "editor"
+                                                    )
+                                                }
                                                 drawerState.close()
                                             }
                                         }
@@ -313,13 +336,15 @@ object PayloadEditor {
                                         icon = Icons.Default.Folder,
                                         selected = selectedElement.value == "packs",
                                         onClick = {
-                                            if (selectedElement.value == "editor") {
-                                                selectedElement.value = "packs"
-                                                scope.launch {
-                                                    action.value = SwitchScreenFunction(::PacksScreen)
+                                            scope.launch {
+                                                if (selectedElement.value == "editor") {
+                                                    action.value = SwitchScreenAndElementFunction(
+                                                        ::PacksScreen,
+                                                        "packs"
+                                                    )
                                                 }
+                                                drawerState.close()
                                             }
-                                            scope.launch { drawerState.close() }
                                         }
                                     )
                                     DrawerItem(
@@ -333,7 +358,7 @@ object PayloadEditor {
                             }
                         }
                     ) {
-                        currentScreen(
+                        currentScreen.value(
                             windowState,
                             scope,
                             focusManager,
@@ -365,10 +390,7 @@ object PayloadEditor {
                         )
 
                         if (action.value != null) {
-                            if (action.value is SwitchScreenFunction) {
-                                val a = action.value as SwitchScreenFunction
-                                currentScreen = a.screen as KComposableFunction7<WindowState, CoroutineScope, FocusManager, () -> Unit, @Composable (() -> Unit), @Composable (() -> Unit), MutableState<AppFunction?>, Unit>
-                            }
+                            parseAppFunction(action.value)
                             action.value = null
                         }
                     }

@@ -64,11 +64,10 @@ import midvightmirage.payload_editor.PayloadEditor.getPacksDir
 import midvightmirage.payload_editor.PayloadEditor.gson
 import midvightmirage.payload_editor.PayloadEditor.packMap
 import midvightmirage.payload_editor.PayloadEditor.reload
-import midvightmirage.payload_editor.PayloadEditor.selectedElement
 import midvightmirage.payload_editor.PayloadEditor.translate
 import midvightmirage.payload_editor.dialogs.CreatePackDialog
 import midvightmirage.payload_editor.util.AppFunction
-import midvightmirage.payload_editor.util.functions.SwitchScreenFunction
+import midvightmirage.payload_editor.util.functions.*
 import java.io.File
 import kotlin.io.path.absolutePathString
 import kotlin.io.path.exists
@@ -162,9 +161,11 @@ private fun PackCard(mode: String, index: Int, scale: Float = 1.0f, action: Muta
                 horizontalArrangement = Arrangement.spacedBy((-16).dp),
             ) {
                 IconButton(onClick = {
-                    selectedElement.value = "editor"
                     PayloadEditor.currentlyEditing.value = pack.id
-                    action.value = SwitchScreenFunction(::EditScreen)
+                    action.value = SwitchScreenAndElementFunction(
+                        ::EditScreen,
+                        "editor"
+                    )
                 }) {
                     Icon(Icons.Default.Edit, contentDescription = null)
                 }
