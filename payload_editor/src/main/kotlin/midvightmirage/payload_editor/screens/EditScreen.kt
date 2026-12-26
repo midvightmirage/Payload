@@ -29,9 +29,16 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.WindowState
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
+import midvightmirage.payload.client.handler.PackInfo
 import midvightmirage.payload_editor.PayloadEditor.currentlyEditing
 import midvightmirage.payload_editor.PayloadEditor.packMap
 import midvightmirage.payload_editor.util.AppFunction
+
+private fun getPackAndFolder(): Pair<String, PackInfo.Pack> {
+    val packFolder = currentlyEditing.value!!
+    val pack = packMap[packFolder]!!.pack
+    return packFolder to pack
+}
 
 @Composable
 fun EditScreen(
@@ -45,8 +52,7 @@ fun EditScreen(
 
     action: MutableState<AppFunction?>
 ): String {
-    val packFolder = currentlyEditing.value!!
-    val pack = packMap[packFolder]!!.pack
+    val [folder, pack] = getPackAndFolder()
 
     Box(Modifier.fillMaxSize()) {
         Column(
@@ -97,5 +103,5 @@ fun EditScreen(
         }
     }
 
-    return "Editing \"$packFolder\""
+    return "Editing \"$folder\""
 }
