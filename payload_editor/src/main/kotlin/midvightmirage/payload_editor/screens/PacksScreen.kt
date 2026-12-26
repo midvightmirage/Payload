@@ -152,7 +152,6 @@ private fun PackCard(mode: String, index: Int, scale: Float = 1.0f, action: Muta
         }
 
         // Operation icons, drawn over the content
-        // Operation icons, drawn over the content
         AnimatedVisibility(
             visible = isHovered,
             modifier = Modifier.align(Alignment.BottomEnd), // align goes here now, not on the Row
