@@ -16,6 +16,7 @@ logs/
 *.iml
 *.ipr
 *.iws
+.run
 
 # vscode
 
