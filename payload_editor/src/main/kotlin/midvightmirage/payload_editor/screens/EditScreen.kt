@@ -37,15 +37,24 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldState
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.automirrored.filled.*
+import androidx.compose.material.icons.automirrored.outlined.*
 import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.outlined.*
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.*
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.isCtrlPressed
@@ -60,6 +69,8 @@ import midvightmirage.payload_editor.util.CodeField
 import midvightmirage.payload_editor.util.Language
 import java.io.File
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.input.key.key as pressedKey
 
 private fun getPackAndFolder(): Pair<String, PackInfo.Pack> {
@@ -90,52 +101,162 @@ fun FileSystem(
     modifier: Modifier = Modifier,
 ) {
     var expanded by remember(root) { mutableStateOf(emptySet<File>()) }
-    val rows = remember(root, expanded) { visibleRows(root, expanded) }
+    var selectedDir by remember(root) { mutableStateOf<File?>(null) }
+    var refresh by remember(root) { mutableStateOf(0) }
+    var creatingFolder by remember(root) { mutableStateOf<Boolean?>(null) } // null = no dialog
+    val rows = remember(root, expanded, refresh) { visibleRows(root, expanded) }
+    val targetDir = selectedDir ?: selected?.parentFile ?: root
 
     Card(modifier) {
-        LazyColumn(Modifier.fillMaxSize().padding(8.dp)) {
-            items(rows, key = { it.file.path }) { (file, depth, isDir) ->
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(28.dp)
-                        .background(
-                            if (file == selected) MaterialTheme.colorScheme.secondaryContainer
-                            else Color.Transparent
-                        )
-                        .clickable {
-                            if (!isDir) onSelect(file)
-                            else expanded = if (file in expanded) expanded - file else expanded + file
+        Column(Modifier.fillMaxSize().padding(8.dp)) {
+            Row(
+                Modifier.fillMaxWidth().height(30.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    root.name,
+                    fontSize = 15.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f).clickable { selectedDir = root },
+                )
+                IconButton(onClick = { creatingFolder = false }, modifier = Modifier.size(30.dp)) {
+                    Icon(
+                        Icons.AutoMirrored.Outlined.NoteAdd,
+                        contentDescription = "New File",
+                        modifier = Modifier.size(22.dp),
+                    )
+                }
+                IconButton(onClick = { creatingFolder = true }, modifier = Modifier.size(30.dp)) {
+                    Icon(
+                        Icons.Outlined.CreateNewFolder,
+                        contentDescription = "New Folder",
+                        modifier = Modifier.size(22.dp),
+                    )
+                }
+            }
+            LazyColumn(Modifier.fillMaxSize()) {
+                items(rows, key = { it.file.path }) { (file, depth, isDir) ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(28.dp)
+                            .background(
+                                if (file == (selectedDir ?: selected)) MaterialTheme.colorScheme.secondaryContainer
+                                else Color.Transparent
+                            )
+                            .clickable {
+                                if (isDir) {
+                                    selectedDir = file
+                                    expanded = if (file in expanded) expanded - file else expanded + file
+                                } else {
+                                    selectedDir = null
+                                    onSelect(file)
+                                }
+                            }
+                            .padding(start = (depth * 12).dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        if (isDir) {
+                            Icon(
+                                if (file in expanded) Icons.Default.KeyboardArrowDown
+                                else Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                                contentDescription = null,
+                                modifier = Modifier.size(16.dp),
+                            )
+                        } else {
+                            Spacer(Modifier.width(16.dp))
                         }
-                        .padding(start = (depth * 12).dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    if (isDir) {
                         Icon(
-                            if (file in expanded) Icons.Default.KeyboardArrowDown
-                            else Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                            if (isDir) Icons.Default.Folder else Icons.Default.Description,
                             contentDescription = null,
                             modifier = Modifier.size(16.dp),
                         )
-                    } else {
-                        Spacer(Modifier.width(16.dp))
+                        Spacer(Modifier.width(4.dp))
+                        Text(
+                            file.name,
+                            style = MaterialTheme.typography.bodySmall,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
                     }
-                    Icon(
-                        if (isDir) Icons.Default.Folder else Icons.Default.Description,
-                        contentDescription = null,
-                        modifier = Modifier.size(16.dp),
-                    )
-                    Spacer(Modifier.width(4.dp))
-                    Text(
-                        file.name,
-                        style = MaterialTheme.typography.bodySmall,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
                 }
             }
         }
     }
+
+    creatingFolder?.let { isFolder ->
+        NewEntryDialog(
+            parent = targetDir,
+            isFolder = isFolder,
+            onDismiss = { creatingFolder = null },
+            onCreated = { created ->
+                creatingFolder = null
+                // Open every folder leading to the new entry
+                expanded = expanded + generateSequence(created.parentFile) { it.parentFile }
+                    .takeWhile { it != root }
+                refresh++
+                if (isFolder) {
+                    selectedDir = created
+                } else {
+                    selectedDir = null
+                    onSelect(created)
+                }
+            },
+        )
+    }
+}
+
+@Composable
+private fun NewEntryDialog(
+    parent: File,
+    isFolder: Boolean,
+    onDismiss: () -> Unit,
+    onCreated: (File) -> Unit,
+) {
+    var name by remember { mutableStateOf("") }
+    var error by remember { mutableStateOf<String?>(null) }
+    val focusRequester = remember { FocusRequester() }
+
+    fun create() {
+        val trimmed = name.trim()
+        val file = File(parent, trimmed)
+        error = when {
+            trimmed.isEmpty() || trimmed == "." || trimmed == ".." -> "Enter a name"
+            '/' in trimmed || '\\' in trimmed -> "Names can't contain slashes"
+            file.exists() -> "That name already exists"
+            else -> {
+                val ok = runCatching {
+                    if (isFolder) file.mkdir() else file.createNewFile()
+                }.getOrDefault(false)
+                if (ok) {
+                    onCreated(file)
+                    null
+                } else "Couldn't create it"
+            }
+        }
+    }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(if (isFolder) "New folder" else "New file") },
+        text = {
+            OutlinedTextField(
+                value = name,
+                onValueChange = { name = it; error = null },
+                label = { Text("Name in ${parent.name}") },
+                singleLine = true,
+                isError = error != null,
+                supportingText = error?.let { message -> { Text(message) } },
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                keyboardActions = KeyboardActions(onDone = { create() }),
+                modifier = Modifier.focusRequester(focusRequester),
+            )
+            LaunchedEffect(Unit) { focusRequester.requestFocus() }
+        },
+        confirmButton = { TextButton(onClick = { create() }) { Text("Create") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+    )
 }
 
 private class EditorTab(val file: File, text: String, private val lineEnding: String) {
