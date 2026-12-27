@@ -29,6 +29,7 @@ import kotlinx.coroutines.CoroutineScope
 import midvightmirage.payload.client.handler.PackInfo
 import midvightmirage.payload_editor.PayloadEditor.currentlyEditing
 import midvightmirage.payload_editor.PayloadEditor.packMap
+import midvightmirage.payload_editor.PayloadEditor.translate
 import midvightmirage.payload_editor.util.AppFunction
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -425,7 +426,14 @@ fun EditScreen(
 
                         tabs.find { it.file == activeFile }?.let { tab ->
                             key(tab.file) {
-                                CodeField(tab.state, tab.language, Modifier.fillMaxSize())
+                                Row(Modifier.fillMaxSize()) {
+                                    // Action Card
+                                    val isActionCardValid = false
+                                    if (isActionCardValid) {
+                                        Card(Modifier.weight(1f).fillMaxHeight()) {}
+                                    }
+                                    CodeField(tab.state, tab.language, Modifier.weight(1f).fillMaxHeight())
+                                }
                             }
                         }
                     }
@@ -434,5 +442,5 @@ fun EditScreen(
         }
     }
 
-    return "Editing \"$folder\""
+    return translate("editing", folder)
 }

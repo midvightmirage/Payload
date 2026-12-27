@@ -91,23 +91,30 @@ object PayloadEditor {
     var translations = mapOf(
         "search" to "Search",
 
-        "view.list" to "List",
-        "view.grid" to "Grid",
+        "view.list"   to "List",
+        "view.grid"   to "Grid",
         "view.agenda" to "Agenda",
 
-        "footer.create" to "Create",
+        "footer.create"  to "Create",
         "footer.refresh" to "Refresh",
-        "footer.exit" to "Exit",
+        "footer.exit"    to "Exit",
 
-        "create" to "Create Pack",
-        "create.pack_id" to "Pack ID",
-        "create.pack_id.tooltip" to "e.g. \"example_pack\"",
-        "create.pack_id.error" to "Pack ID contains invalid characters or is empty.",
-        "create.pack_id.default" to "example_pack",
-        "create.pack_name" to "Pack Name",
-        "create.pack_name.tooltip" to "e.g. \"Example Pack\"",
-        "create.pack_name.error" to "Pack Name can't be empty.",
-        "create.pack_name.default" to "Example Pack"
+        "create"                          to "Create Pack",
+        "create.pack_id"                  to "Pack ID",
+        "create.pack_id.tooltip"          to "e.g. \"example_pack\"",
+        "create.pack_id.error"            to "Pack ID contains invalid characters or is empty.",
+        "create.pack_id.default"          to "example_pack",
+        "create.pack_name"                to "Pack Name",
+        "create.pack_name.tooltip"        to "e.g. \"Example Pack\"",
+        "create.pack_name.error"          to "Pack Name can't be empty.",
+        "create.pack_name.default"        to "Example Pack",
+        "create.pack_description"         to "Pack Description",
+        "create.pack_description.tooltip" to "Type in the description of your mod",
+        "create.pack_description.error"   to "Pack Description can't be empty",
+        "create.pack_version"             to "Pack Version",
+        "create.pack_version.tooltip"     to "e.g. \"1.0.0\"",
+
+        "editing" to "Editing \"%s\""
     )
 
     fun convertIcon(icon: ImageVector): @Composable (() -> Unit) {
@@ -117,19 +124,16 @@ object PayloadEditor {
     }
 
     fun translate(id: String, vararg args: Any): String {
-        val fakeTranslated = translations.getOrDefault(
-            id,
-            "payload_editor.$id"
-        ).format(args)
+        val key = "payload_editor.$id"
+
         try {
-            val translated = I18n.get("payload_editor.$id", args)
-            if (translated == "payload_editor.$id") {
-                return fakeTranslated
-            }
-            return translated
+            val translated = I18n.get(key, *args)
+            if (translated != key) return translated
         } catch (_: Exception) {
-            return fakeTranslated
+            // fall back to the built-in translations
         }
+
+        return translations.getOrDefault(id, key).format(*args)
     }
 
     @Composable

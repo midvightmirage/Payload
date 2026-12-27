@@ -103,11 +103,11 @@ fun CreatePackDialog(
                         description = it
                         if (it.isNotBlank()) showDescriptionError = false
                     },
-                    label = { Text("Pack Description") },
-                    placeholder = { Text("Type in the description of your mod") },
+                    label = { Text(translate("create.pack_description")) },
+                    placeholder = { Text(translate("create.pack_description.tooltip")) },
                     isError = showDescriptionError,
                     supportingText = {
-                        if (showDescriptionError) Text("Pack description can't be empty")
+                        if (showDescriptionError) Text(translate("create.pack_description.error"))
                     },
                     minLines = 4,
                     maxLines = 8,
@@ -117,8 +117,8 @@ fun CreatePackDialog(
                 OutlinedTextField(
                     value = version,
                     onValueChange = { version = it },
-                    label = { Text("Pack Version") },
-                    placeholder = { Text("e.g. \"1.0.0\"") },
+                    label = { Text(translate("create.pack_version")) },
+                    placeholder = { Text(translate("create.pack_version.tooltip")) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
