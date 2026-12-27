@@ -45,14 +45,7 @@ import androidx.compose.material.icons.automirrored.filled.*
 import androidx.compose.material.icons.automirrored.outlined.*
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material.icons.outlined.*
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -72,6 +65,7 @@ import java.io.File
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.sp
+import midvightmirage.payload_editor.util.ActionCard
 import androidx.compose.ui.input.key.key as pressedKey
 
 private fun getPackAndFolder(): Pair<String, PackInfo.Pack> {
@@ -427,10 +421,13 @@ fun EditScreen(
                         tabs.find { it.file == activeFile }?.let { tab ->
                             key(tab.file) {
                                 Row(Modifier.fillMaxSize()) {
-                                    // Action Card
-                                    val isActionCardValid = false
-                                    if (isActionCardValid) {
-                                        Card(Modifier.weight(1f).fillMaxHeight()) {}
+                                    val packDir = getPacksDir().resolve(folder).toFile()
+                                    val parentPath = tab.file.parentFile.relativeTo(packDir).invariantSeparatorsPath
+
+                                    if (listOf("data/blocks", "data/items", "data/tabs").any { parentPath.startsWith(it) } &&
+                                        tab.language == Language.JSON
+                                    ) {
+                                        ActionCard(tab.state, parentPath, Modifier.weight(1f).fillMaxHeight())
                                     }
                                     CodeField(tab.state, tab.language, Modifier.weight(1f).fillMaxHeight())
                                 }

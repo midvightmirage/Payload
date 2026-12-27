@@ -9,7 +9,6 @@ import net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTab;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -19,38 +18,38 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
 
-public class TabReader extends PackJsonReader<TabReader, TabInfo> {
+public class TabReader extends PackJsonReader<TabInfo> {
     public static final TabReader INSTANCE = new TabReader();
 
     public TabReader() {
-        super(TabReader.class, TabInfo.class);
+        super(TabInfo.class);
     }
 
     @Override
     public void bootstrap(Path pack, PackInfo info) {
-        Pair<Boolean, List<Path>> items = getItems(
-                FabricLoader.getInstance().getGameDir().resolve("payload/packs")
-                        .resolve(pack).resolve("data/tabs")
-        );
+        Path packPath = FabricLoader.getInstance().getGameDir().resolve("payload/packs")
+                .resolve(pack).resolve("data/tabs");
+        Pair<Boolean, List<Path>> items = getItems(packPath);
+        if (!items.getFirst()) {
+            PayloadConstants.LOGGER.warn("Directory \"{}\" doesn't exist.", packPath);
+        }
         for (Path path : items.getSecond()) {
             try {
                 loadItem(path);
             } catch (IOException e) {
-                PayloadConstants.LOGGER.error(e.getLocalizedMessage());
+                PayloadConstants.LOGGER.error("Failed to load tab {}", path, e);
+                continue; // otherwise the previous tab gets registered again
             }
-            Component title;
-            switch (objectInfo.getTitle().getType()) {
-                case "translatable" -> title = Component.translatable(objectInfo.getTitle().getName());
-                case "literal" -> title = Component.literal(objectInfo.getTitle().getName());
-                default -> title = Component.literal("null");
-            }
+
+            TabInfo tab = objectInfo; // each lambda captures its own tab
+
             PayloadItems.PayloadCreativeModeTabs.Builder builder = new PayloadItems.PayloadCreativeModeTabs.Builder(
-                    Identifier.fromNamespaceAndPath(info.getPack().getId(), objectInfo.getId()),
+                    Identifier.fromNamespaceAndPath(info.getPack().getId(), tab.getId()),
                     FabricCreativeModeTab.builder()
-                            .title(title)
-                            .icon(() -> new ItemStack(getItem(objectInfo.getIcon())))
+                            .title(tab.getTitle())
+                            .icon(() -> new ItemStack(getItem(tab.getIcon())))
                             .displayItems((_, output) -> {
-                                for (String string : objectInfo.getDisplayItems()) {
+                                for (String string : tab.getDisplayItems()) {
                                     output.accept(getItem(string));
                                 }
                             })
@@ -59,7 +58,7 @@ public class TabReader extends PackJsonReader<TabReader, TabInfo> {
             PayloadItems.PayloadCreativeModeTabs.INSTANCE.registerGroup(builder);
         }
     }
-    private Item getItem(String item) {
+    public static Item getItem(String item) {
         Identifier id = Identifier.tryParse(item);
         if (id != null) {
             Optional<Holder.Reference<Item>> itemReference = BuiltInRegistries.ITEM.get(id);

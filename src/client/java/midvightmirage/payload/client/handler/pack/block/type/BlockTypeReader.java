@@ -10,11 +10,11 @@ import java.io.IOException;
 import java.nio.file.Path;
 import java.util.List;
 
-public class BlockTypeReader extends PackJsonReader<BlockTypeReader, BlockTypeInfo> {
+public class BlockTypeReader extends PackJsonReader<BlockTypeInfo> {
     public static final BlockTypeReader INSTANCE = new BlockTypeReader();
 
     public BlockTypeReader() {
-        super(BlockTypeReader.class, BlockTypeInfo.class);
+        super(BlockTypeInfo.class);
     }
 
     @Override

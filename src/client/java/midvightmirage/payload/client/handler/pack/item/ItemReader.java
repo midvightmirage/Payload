@@ -15,11 +15,11 @@ import java.io.IOException;
 import java.nio.file.Path;
 import java.util.List;
 
-public class ItemReader extends PackJsonReader<ItemReader, ItemInfo> {
+public class ItemReader extends PackJsonReader<ItemInfo> {
     public static final ItemReader INSTANCE = new ItemReader();
 
     public ItemReader() {
-        super(ItemReader.class, ItemInfo.class);
+        super(ItemInfo.class);
     }
 
     @Override

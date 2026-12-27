@@ -4,7 +4,10 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.mojang.datafixers.util.Pair;
 import midvightmirage.payload.PayloadConstants;
+import midvightmirage.payload.client.handler.ComponentAdapter;
 import midvightmirage.payload.client.handler.PackInfo;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -14,16 +17,19 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Stream;
 
-public abstract class PackJsonReader<T extends PackJsonReader<T, ?>, E extends PackJsonInfo> {
+public abstract class PackJsonReader<E extends PackJsonInfo> {
     protected E objectInfo;
     protected Gson gson;
 
-    private final Class<T> tClass;
     private final Class<E> eClass;
 
-    public PackJsonReader(Class<T> tClass, Class<E> eClass) {
-        this.gson = new GsonBuilder().setPrettyPrinting().create();
-        this.tClass = tClass;
+    public PackJsonReader(Class<E> eClass) {
+        this.gson = new GsonBuilder()
+                .registerTypeHierarchyAdapter(Component.class, new ComponentAdapter())
+                .registerTypeHierarchyAdapter(MutableComponent.class, new ComponentAdapter())
+                .setPrettyPrinting()
+                .disableHtmlEscaping()
+                .create();
         this.eClass = eClass;
     }
 

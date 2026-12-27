@@ -1,0 +1,11 @@
+{
+  "id": "another_tab",
+  "title": {
+    "type": "translatable",
+    "translate": "itemGroup.another_tab"
+  },
+  "icon": "another_pack:mosquito_hole",
+  "displayItems": [
+    "another_pack:mosquito_hole"
+  ]
+}

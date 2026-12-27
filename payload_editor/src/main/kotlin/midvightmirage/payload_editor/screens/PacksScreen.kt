@@ -134,16 +134,25 @@ private fun PackCard(mode: String, index: Int, scale: Float = 1.0f, action: Muta
                         Column(
                             modifier = Modifier.padding((12 * scale).dp, (8 * scale).dp)
                         ) {
-                            Text(
-                                pack.name ?: "Unnamed",
-                                fontSize = (16 * scale).sp,
-                                fontWeight = FontWeight.Bold
-                            )
+                            Row{
+                                Text(
+                                    pack.name ?: "Unnamed",
+                                    fontSize = (16 * scale).sp,
+                                    fontWeight = FontWeight.Bold
+                                )
+                                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopEnd) {
+                                    Text(
+                                        if (pack.version == null) "" else "v${pack.version}",
+                                        fontSize = (10 * scale).sp,
+                                        color = Color.Gray
+                                    )
+                                }
+                            }
                             Text(
                                 pack.description ?: "",
                                 fontSize = (12 * scale).sp,
                                 color = Color.Gray,
-                                lineHeight = 14.sp
+                                lineHeight = (12 * scale).sp
                             )
                         }
                     }

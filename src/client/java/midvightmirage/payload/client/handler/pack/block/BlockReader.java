@@ -18,7 +18,7 @@ import java.util.*;
 
 import static java.util.Map.entry;
 
-public class BlockReader extends PackJsonReader<BlockReader, BlockInfo> {
+public class BlockReader extends PackJsonReader<BlockInfo> {
     public static Map<String, BlockFactory<? extends Block>> blockTypes = Map.ofEntries(
             entry("air", ctx -> new AirBlock(ctx.props())),
             entry("amethyst", ctx -> new AmethystBlock(ctx.props())),
@@ -29,14 +29,17 @@ public class BlockReader extends PackJsonReader<BlockReader, BlockInfo> {
             entry("slab", ctx -> new SlabBlock(ctx.props()))
     );
 
+    /*
+    TODO: add custom block types
     public static void addBlockType(String name, BlockFactory<? extends Block> blockFactory) {
         blockTypes.put(name, blockFactory);
     }
+     */
 
     public static final BlockReader INSTANCE = new BlockReader();
 
     public BlockReader() {
-        super(BlockReader.class, BlockInfo.class);
+        super(BlockInfo.class);
     }
 
     @Override

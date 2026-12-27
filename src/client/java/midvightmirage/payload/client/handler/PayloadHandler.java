@@ -3,13 +3,11 @@ package midvightmirage.payload.client.handler;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.mojang.blaze3d.platform.NativeImage;
-import com.mojang.datafixers.util.Pair;
 import midvightmirage.payload.PayloadConstants;
 import midvightmirage.payload.client.handler.pack.block.BlockReader;
 import midvightmirage.payload.client.handler.pack.block.type.BlockTypeReader;
 import midvightmirage.payload.client.handler.pack.item.ItemReader;
 import midvightmirage.payload.client.handler.pack.item.tab.TabReader;
-import midvightmirage.payload.client.util.ConversionUtil;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.ExternalTextureProvider;
@@ -19,9 +17,12 @@ import net.minecraft.resources.Identifier;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.*;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionException;
 import java.util.stream.Stream;
 
 public class PayloadHandler {
@@ -35,6 +36,7 @@ public class PayloadHandler {
         return packInfos;
     }
 
+    /*
     public static Path getPackPathFromPack(PackInfo.Pack pack) {
         List<Pair<Path, PackInfo>> pairs = ConversionUtil.mapToPairs(packInfos);
 
@@ -46,6 +48,7 @@ public class PayloadHandler {
 
         return Path.of("");
     }
+     */
 
     public PayloadHandler() {
         this.gson = new GsonBuilder().setPrettyPrinting().create();
@@ -144,29 +147,67 @@ public class PayloadHandler {
         loadPack(packPath);
     }
 
-    public void bootstrap() {
+    @FunctionalInterface
+    private interface ReaderTask {
+        void run() throws IOException;
+    }
+
+    private static CompletableFuture<Void> read(CompletableFuture<Void> previous, ReaderTask task) {
+        return previous.thenRunAsync(() -> {
+            try {
+                task.run();
+            } catch (IOException e) {
+                throw new UncheckedIOException(e);
+            }
+        });
+    }
+
+    public CompletableFuture<Void> bootstrap() {
         ids.clear();
         afterInit.clear();
         packs = getFolders();
 
+        CompletableFuture<Void> all = CompletableFuture.completedFuture(null);
+
         for (Path path : packs) {
             try {
                 loadPack(path);
-                packInfos.put(path, this.packInfo);
-                if (this.packInfo.getPack().getDependencies() != null) {
-                    for (Map.Entry<String, String> entry : this.packInfo.getPack().getDependencies().entrySet()) {
-                        if (!FabricLoader.getInstance().isModLoaded(entry.getKey())) {
-                            PayloadConstants.LOGGER.error("Mod ID \"{}\" isn't loaded.", entry.getKey());
-                        }
+            } catch (IOException e) {
+                PayloadConstants.LOGGER.error("Failed to load pack {}", path, e);
+                continue;
+            }
+
+            PackInfo info = this.packInfo; // the field changes on the next iteration
+            packInfos.put(path, info);
+
+            if (info.getPack().getDependencies() != null) {
+                for (String modId : info.getPack().getDependencies().keySet()) {
+                    if (!FabricLoader.getInstance().isModLoaded(modId)) {
+                        PayloadConstants.LOGGER.error("Mod ID \"{}\" isn't loaded.", modId);
                     }
                 }
-                ItemReader.INSTANCE.bootstrap(path, this.packInfo);
-                BlockReader.INSTANCE.bootstrap(path, this.packInfo);
-                TabReader.INSTANCE.bootstrap(path, this.packInfo);
-                BlockTypeReader.INSTANCE.bootstrap(path, this.packInfo);
-            } catch (IOException e) {
-                PayloadConstants.LOGGER.error(e.getLocalizedMessage());
             }
+
+            all = all.thenCompose(ignored -> {
+                CompletableFuture<Void> items = read(CompletableFuture.completedFuture(null),
+                        () -> ItemReader.INSTANCE.bootstrap(path, info));
+                CompletableFuture<Void> blocks = read(items,
+                        () -> BlockReader.INSTANCE.bootstrap(path, info));
+                CompletableFuture<Void> tabs = read(blocks,
+                        () -> TabReader.INSTANCE.bootstrap(path, info));
+                CompletableFuture<Void> types = read(tabs,
+                        () -> BlockTypeReader.INSTANCE.bootstrap(path, info));
+
+                return types.exceptionally(error -> {
+                    if (error.getCause() instanceof UncheckedIOException) {
+                        PayloadConstants.LOGGER.error("Failed to read pack {}", path, error);
+                        return null;
+                    }
+                    throw new CompletionException(error.getCause());
+                });
+            });
         }
+
+        return all;
     }
 }

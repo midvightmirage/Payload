@@ -181,7 +181,7 @@ object PayloadEditor {
         return gameDir.resolve("payload/packs/")
     }
 
-    val gson: Gson = GsonBuilder().setPrettyPrinting().create()
+    val gson: Gson = GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create()
 
     @Volatile
     private var running = false
