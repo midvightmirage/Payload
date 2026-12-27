@@ -1,11 +1,12 @@
 package midvightmirage.payload.client.handler.pack.block;
 
 import midvightmirage.payload.client.handler.pack.PackJsonInfo;
+import org.jspecify.annotations.Nullable;
 
 public class BlockInfo implements PackJsonInfo {
     private String id;
     private boolean withItem;
-    private String type;
+    @Nullable private String type;
     private Properties properties = new Properties();
 
     public String getId() {
@@ -14,7 +15,7 @@ public class BlockInfo implements PackJsonInfo {
     public boolean getWithItem() {
         return withItem;
     }
-    public String getType() {
+    @Nullable public String getType() {
         return type;
     }
     public Properties getProperties() {
@@ -27,7 +28,7 @@ public class BlockInfo implements PackJsonInfo {
     public void setWithItem(boolean withItem) {
         this.withItem = withItem;
     }
-    public void setType(String type) {
+    public void setType(@Nullable String type) {
         this.type = type;
     }
     public void setProperties(Properties properties) {

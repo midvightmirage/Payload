@@ -16,18 +16,16 @@ import java.io.IOException;
 import java.nio.file.Path;
 import java.util.*;
 
-import static java.util.Map.entry;
-
 public class BlockReader extends PackJsonReader<BlockInfo> {
-    public static Map<String, BlockFactory<? extends Block>> blockTypes = Map.ofEntries(
-            entry("air", ctx -> new AirBlock(ctx.props())),
-            entry("amethyst", ctx -> new AmethystBlock(ctx.props())),
-            entry("anvil", ctx -> new AnvilBlock(ctx.props())),
-            entry("normal", ctx -> new Block(ctx.props())),
-            entry("stairs", ctx -> new StairBlock(Blocks.STONE.defaultBlockState(), ctx.props())),
-            entry("stair", ctx -> new StairBlock(Blocks.STONE.defaultBlockState(), ctx.props())),
-            entry("slab", ctx -> new SlabBlock(ctx.props()))
-    );
+    public static Map<String, BlockFactory<? extends Block>> blockTypes = new HashMap<>(){{
+        put("minecraft:air", ctx -> new AirBlock(ctx.props()));
+        put("minecraft:amethyst", ctx -> new AmethystBlock(ctx.props()));
+        put("minecraft:anvil", ctx -> new AnvilBlock(ctx.props()));
+        for (String i : List.of("stairs", "stair")) {
+            put("minecraft:" + i, ctx -> new StairBlock(Blocks.STONE.defaultBlockState(), ctx.props()));
+        }
+        put("minecraft:slab", ctx -> new SlabBlock(ctx.props()));
+    }};
 
     /*
     TODO: add custom block types
@@ -70,6 +68,7 @@ public class BlockReader extends PackJsonReader<BlockInfo> {
     }
 
     private BlockFactory<? extends Block> getContext(BlockInfo blockInfo) {
-        return blockTypes.get(blockInfo.getType());
+        String type = blockInfo.getType();
+        return blockTypes.getOrDefault(type == null ? "minecraft:default" : type, ctx -> new Block(ctx.props()));
     }
 }
