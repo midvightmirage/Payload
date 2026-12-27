@@ -16,7 +16,7 @@ logs/
 *.iml
 *.ipr
 *.iws
-.run
+.run/
 
 # vscode
 
@@ -46,3 +46,4 @@ replay_*.log
 .kotlin/
 
 token.txt
+/.run/
