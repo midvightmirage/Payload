@@ -1,5 +1,5 @@
 {
-  "modmenu.descriptionTranslation.payload": "A simple registry mod for Minecraft.",
+  "modmenu.descriptionTranslation.payload": "Simple block and item registry for games.",
   "payload.addons": "Addons",
   "payload_editor.create": "Create Pack",
   "payload_editor.create.pack_description": "Pack Description",
@@ -22,5 +22,7 @@
   "payload_editor.search": "Search",
   "payload_editor.view.agenda": "Agenda",
   "payload_editor.view.grid": "Grid",
-  "payload_editor.view.list": "List"
+  "payload_editor.view.list": "List",
+
+  "languageAuthors": "MaxURhino & MidvightMirage"
 }

@@ -25,6 +25,7 @@ public class PayloadLangProvider extends FabricLanguageProvider {
             translationBuilder.add("payload_editor." + key, value);
         }
 
-        translationBuilder.add("modmenu.descriptionTranslation.payload", "A simple registry mod for Minecraft.");
+        translationBuilder.add("modmenu.descriptionTranslation.payload", "Simple block and item registry for games.");
+        translationBuilder.add("languageAuthors", "MaxURhino & MidvightMirage");
     }
 }
