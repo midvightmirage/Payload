@@ -47,3 +47,4 @@ replay_*.log
 
 token.txt
 /.run/
+/run/payload/packs/Endacopia/
